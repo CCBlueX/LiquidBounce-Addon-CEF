@@ -21,8 +21,10 @@
 
 package net.ccbluex.liquidbounce.cef;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.ccbluex.liquidbounce.cef.browser.*;
 import net.minecraft.client.Minecraft;
+import org.cef.CefApp;
 import org.cef.browser.CefRequestContext;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -32,6 +34,7 @@ import org.slf4j.LoggerFactory;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.concurrent.TimeUnit;
 
 /**
  * An API to create Chromium web browsers in Minecraft. Uses
@@ -48,6 +51,10 @@ public enum CefRuntime {
     private @Nullable CefClientWrapper client;
     private @Nullable CefNativesManager resourceManager;
     private @Nullable ChromiumLog chromiumLog;
+    private @Nullable Thread shutdownHook;
+
+    // Chromium cannot start again in a process it shut down in
+    private static final String TERMINATED = "net.ccbluex.liquidbounce.cef.terminated";
     
     public Logger getLogger() {
         return LOGGER;
@@ -91,7 +98,8 @@ public enum CefRuntime {
             // These are important; the jcef process will linger around if not done
             CefPlatform platform = CefPlatform.getPlatform();
             if (platform.isLinux() || platform.isWindows()) {
-                Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown, "CEF-Shutdown"));
+                shutdownHook = new Thread(this::shutdown, "CEF-Shutdown");
+                Runtime.getRuntime().addShutdownHook(shutdownHook);
             } else if (platform.isMacOS()) {
                 CefHelper.getCefApp().macOSTerminationRequestRunnable = () -> {
                     shutdown();
@@ -208,6 +216,51 @@ public enum CefRuntime {
             chromiumLog.stop();
             chromiumLog = null;
         }
+    }
+
+    /**
+     * Whether Chromium can start in this game. It cannot start a second time, as for a client loaded into the game
+     * again.
+     */
+    public boolean canInitialize() {
+        return !Boolean.getBoolean(TERMINATED);
+    }
+
+    /**
+     * Shuts CEF down and runs its message loop until it terminated, then ends what is left of its helper processes,
+     * so the game goes on without it. Off the render thread, which runs that loop, it only shuts CEF down.
+     */
+    public void terminate() {
+        @Nullable CefApp cefApp = CefHelper.getCefApp();
+        shutdown();
+        if (cefApp == null || !RenderSystem.isOnRenderThread()) {
+            return;
+        }
+        System.setProperty(TERMINATED, "true");
+        if (shutdownHook != null) {
+            Runtime.getRuntime().removeShutdownHook(shutdownHook);
+            shutdownHook = null;
+        }
+
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (CefApp.getState() == CefApp.CefAppState.SHUTTING_DOWN && System.nanoTime() < deadline) {
+            cefApp.N_DoMessageLoopWork();
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        if (CefApp.getState() != CefApp.CefAppState.TERMINATED) {
+            LOGGER.warn("Chromium did not shut down in time, it is in state {}", CefApp.getState());
+        }
+
+        ProcessHandle.current().descendants()
+                .filter(process -> process.info().command()
+                        .filter(command -> command.contains("jcef_helper") || command.contains("jcef Helper"))
+                        .isPresent())
+                .forEach(ProcessHandle::destroy);
     }
 
     /**

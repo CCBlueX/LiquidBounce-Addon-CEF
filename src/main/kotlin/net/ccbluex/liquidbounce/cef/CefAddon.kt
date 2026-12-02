@@ -16,14 +16,18 @@ class CefAddon : LiquidBounceAddon() {
         registerQuickFix(CefQuickFixes.D3D11_UNSATISFIED_LINK)
         registerQuickFix(CefQuickFixes.JCEF_UNSATISFIED_LINK)
 
-        registerBrowserBackend(
-            BrowserBackendProvider(
-                "cef",
-                "Chromium",
-                "The browser LiquidBounce comes with (Chromium).",
-                create = ::CefBrowserBackend
+        if (CefRuntime.INSTANCE.canInitialize()) {
+            registerBrowserBackend(
+                BrowserBackendProvider(
+                    "cef",
+                    "Chromium",
+                    "The browser LiquidBounce comes with (Chromium).",
+                    create = ::CefBrowserBackend
+                )
             )
-        )
+        } else {
+            CefRuntime.INSTANCE.LOGGER.warn("Chromium already ran in this game and cannot start again")
+        }
 
         // Its setting has to exist before the global settings load, which happens ahead of the first browser
         AcceleratedPaint

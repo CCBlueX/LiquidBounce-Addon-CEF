@@ -206,7 +206,7 @@ class CefBrowserBackend : BrowserBackend, EventListener {
     }
 
     override fun stop() {
-        CefRuntime.INSTANCE.shutdown()
+        CefRuntime.INSTANCE.terminate()
         CefRuntime.INSTANCE.settings.cacheDirectory?.deleteRecursively()
     }
 
