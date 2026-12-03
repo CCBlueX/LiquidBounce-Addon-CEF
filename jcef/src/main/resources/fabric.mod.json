@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "jcef",
+  "version": "${version}",
+  "name": "JCEF",
+  "description": "The Java side of the Chromium Embedded Framework, from CCBlueX/java-cef.",
+  "authors": [
+    "The Chromium Embedded Framework Authors",
+    "CCBlueX"
+  ],
+  "contact": {
+    "sources": "https://github.com/CCBlueX/java-cef"
+  },
+  "license": "BSD-3-Clause",
+  "environment": "client"
+}

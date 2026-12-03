@@ -10,3 +10,4 @@ pluginManagement {
 }
 
 rootProject.name = "LiquidBounce-Addon-CEF"
+include("jcef")

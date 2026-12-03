@@ -54,6 +54,7 @@ class CefBrowserBackend : BrowserBackend, EventListener {
     private val librariesFolder = env("LB_BROWSER_LIBRARIES", "net.ccbluex.liquidbounce.browser.libraries")
         ?.let(::File) ?: cefFolder.resolve("libraries")
     private val cacheFolder = cefFolder.resolve("cache")
+    private val processStart = ProcessHandle.current().info().startInstant().orElseThrow().toEpochMilli()
 
     override val isInitialized: Boolean
         get() = CefRuntime.INSTANCE.isInitialized
@@ -71,7 +72,7 @@ class CefBrowserBackend : BrowserBackend, EventListener {
                 okHttpClient = HttpClient.client.newBuilder()
                     .apply { interceptors().removeAll { it !is DefaultHeaderInterceptor } }
                     .build()
-                cacheDirectory = cacheFolder.resolve(System.currentTimeMillis().toString(16)).apply {
+                cacheDirectory = cacheFolder.resolve(processStart.toString(16)).apply {
                     deleteOnExit()
                 }
                 librariesDirectory = librariesFolder
@@ -79,6 +80,11 @@ class CefBrowserBackend : BrowserBackend, EventListener {
 
                 // CEF Switches
                 appendCefSwitches("--no-proxy-server")
+            }
+
+            if (CefRuntime.isRunning()) {
+                whenAvailable()
+                return
             }
 
             val resourceManager = CefRuntime.INSTANCE.newResourceManager()
@@ -208,6 +214,11 @@ class CefBrowserBackend : BrowserBackend, EventListener {
     override fun stop() {
         CefRuntime.INSTANCE.terminate()
         CefRuntime.INSTANCE.settings.cacheDirectory?.deleteRecursively()
+    }
+
+    override fun release() {
+        browsers.toList().forEach(CefBackedBrowser::close)
+        CefRuntime.INSTANCE.release()
     }
 
     override fun update() {

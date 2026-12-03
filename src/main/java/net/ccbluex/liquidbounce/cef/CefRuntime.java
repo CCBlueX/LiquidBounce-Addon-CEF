@@ -34,7 +34,11 @@ import org.slf4j.LoggerFactory;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 /**
  * An API to create Chromium web browsers in Minecraft. Uses
@@ -52,9 +56,7 @@ public enum CefRuntime {
     private @Nullable CefNativesManager resourceManager;
     private @Nullable ChromiumLog chromiumLog;
     private @Nullable Thread shutdownHook;
-
-    // Chromium cannot start again in a process it shut down in
-    private static final String TERMINATED = "net.ccbluex.liquidbounce.cef.terminated";
+    private final List<CefOffscreenBrowser> browsers = new ArrayList<>();
     
     public Logger getLogger() {
         return LOGGER;
@@ -79,40 +81,57 @@ public enum CefRuntime {
     }
 
     public boolean initialize() {
-        LOGGER.info("Initializing CEF on " + CefPlatform.getPlatform().getNormalizedName() + "...");
-
+        boolean isRunning = isRunning();
         var logFile = getSettings().getLogFile();
         if (logFile != null && chromiumLog == null) {
             // Chromium appends to it
-            logFile.delete();
+            if (!isRunning) {
+                logFile.delete();
+            }
             chromiumLog = ChromiumLog.start(logFile);
         }
 
-        if (CefHelper.init()) {
-            app = new CefAppWrapper(CefHelper.getCefApp());
-            client = new CefClientWrapper(CefHelper.getCefClient());
-
-            LOGGER.info("Chromium Embedded Framework initialized");
-
-            // Handle shutdown events, macOS is special
-            // These are important; the jcef process will linger around if not done
-            CefPlatform platform = CefPlatform.getPlatform();
-            if (platform.isLinux() || platform.isWindows()) {
-                shutdownHook = new Thread(this::shutdown, "CEF-Shutdown");
-                Runtime.getRuntime().addShutdownHook(shutdownHook);
-            } else if (platform.isMacOS()) {
-                CefHelper.getCefApp().macOSTerminationRequestRunnable = () -> {
-                    shutdown();
-                    Minecraft.getInstance().stop();
-                };
+        if (isRunning) {
+            LOGGER.info("Taking up the Chromium Embedded Framework that already runs in this game");
+            logJavaCefMismatch();
+            CefHelper.attach();
+        } else {
+            LOGGER.info("Initializing CEF on " + CefPlatform.getPlatform().getNormalizedName() + "...");
+            if (!CefHelper.init()) {
+                LOGGER.info("Could not initialize Chromium Embedded Framework");
+                shutdown();
+                return false;
             }
-
-            return true;
+            LOGGER.info("Chromium Embedded Framework initialized");
         }
+        app = new CefAppWrapper(CefHelper.getCefApp());
+        client = new CefClientWrapper(CefHelper.getCefClient());
 
-        LOGGER.info("Could not initialize Chromium Embedded Framework");
-        shutdown();
-        return false;
+        // Handle shutdown events, macOS is special
+        // These are important; the jcef process will linger around if not done
+        CefPlatform platform = CefPlatform.getPlatform();
+        if (platform.isLinux() || platform.isWindows()) {
+            shutdownHook = new Thread(this::shutdown, "CEF-Shutdown");
+            Runtime.getRuntime().addShutdownHook(shutdownHook);
+        } else if (platform.isMacOS()) {
+            CefHelper.getCefApp().macOSTerminationRequestRunnable = () -> {
+                shutdown();
+                Minecraft.getInstance().stop();
+            };
+        }
+        return true;
+    }
+
+    private void logJavaCefMismatch() {
+        try {
+            var running = getJavaCefCommit();
+            var bundled = readCommit(CefRuntime.class.getResource("jcef.commit"));
+            if (bundled != null && !bundled.equals(running)) {
+                LOGGER.info("java-cef {} runs in this game, this add-on comes with {}", running, bundled);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Failed to read the java-cef commit", e);
+        }
     }
 
     /**
@@ -166,6 +185,8 @@ public enum CefRuntime {
         CefOffscreenBrowser browser = new CefOffscreenBrowser(client, url, transparent, browserSettings, requestContext);
         browser.setCloseAllowed();
         browser.createImmediately();
+        browsers.removeIf(CefOffscreenBrowser::isClosed);
+        browsers.add(browser);
         return browser;
     }
 
@@ -218,32 +239,55 @@ public enum CefRuntime {
         }
     }
 
-    /**
-     * Whether Chromium can start in this game. It cannot start a second time, as for a client loaded into the game
-     * again.
-     */
-    public boolean canInitialize() {
-        return !Boolean.getBoolean(TERMINATED);
+    public static boolean isRunning() {
+        return CefApp.getState() == CefApp.CefAppState.INITIALIZED;
     }
 
-    /**
-     * Shuts CEF down and runs its message loop until it terminated, then ends what is left of its helper processes,
-     * so the game goes on without it. Off the render thread, which runs that loop, it only shuts CEF down.
-     */
+    public void release() {
+        @Nullable CefApp cefApp = CefHelper.getCefApp();
+        if (!isInitialized() || cefApp == null) {
+            return;
+        }
+        CefHelper.release();
+        client = null;
+        app = null;
+        pumpUntil(cefApp, () -> browsers.stream().allMatch(CefOffscreenBrowser::isClosed), "close its browsers");
+        browsers.clear();
+
+        if (shutdownHook != null) {
+            Runtime.getRuntime().removeShutdownHook(shutdownHook);
+            shutdownHook = null;
+        }
+        cefApp.macOSTerminationRequestRunnable = () -> { };
+        if (chromiumLog != null) {
+            chromiumLog.stop();
+            chromiumLog = null;
+        }
+    }
+
     public void terminate() {
         @Nullable CefApp cefApp = CefHelper.getCefApp();
         shutdown();
         if (cefApp == null || !RenderSystem.isOnRenderThread()) {
             return;
         }
-        System.setProperty(TERMINATED, "true");
         if (shutdownHook != null) {
             Runtime.getRuntime().removeShutdownHook(shutdownHook);
             shutdownHook = null;
         }
 
+        pumpUntil(cefApp, () -> CefApp.getState() != CefApp.CefAppState.SHUTTING_DOWN, "shut down");
+
+        ProcessHandle.current().descendants()
+                .filter(process -> process.info().command()
+                        .filter(command -> command.contains("jcef_helper") || command.contains("jcef Helper"))
+                        .isPresent())
+                .forEach(ProcessHandle::destroy);
+    }
+
+    private void pumpUntil(CefApp cefApp, BooleanSupplier isDone, String what) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-        while (CefApp.getState() == CefApp.CefAppState.SHUTTING_DOWN && System.nanoTime() < deadline) {
+        while (!isDone.getAsBoolean() && System.nanoTime() < deadline) {
             cefApp.N_DoMessageLoopWork();
             try {
                 Thread.sleep(10);
@@ -252,15 +296,9 @@ public enum CefRuntime {
                 break;
             }
         }
-        if (CefApp.getState() != CefApp.CefAppState.TERMINATED) {
-            LOGGER.warn("Chromium did not shut down in time, it is in state {}", CefApp.getState());
+        if (!isDone.getAsBoolean()) {
+            LOGGER.warn("Chromium did not {} in time, it is in state {}", what, CefApp.getState());
         }
-
-        ProcessHandle.current().descendants()
-                .filter(process -> process.info().command()
-                        .filter(command -> command.contains("jcef_helper") || command.contains("jcef Helper"))
-                        .isPresent())
-                .forEach(ProcessHandle::destroy);
     }
 
     /**
@@ -272,20 +310,17 @@ public enum CefRuntime {
         }
     }
 
-    /**
-     * Get the git commit hash of the java-cef code (either from MANIFEST.MF or from the git repo on-disk if in a
-     * development environment). Used for downloading the java-cef release.
-     * @return The git commit hash of java-cef
-     * @throws IOException
-     */
     public @Nullable String getJavaCefCommit() throws IOException {
-        // Find jcef.commit file in the JAR root
-        var commitResource = CefRuntime.class.getClassLoader().getResource("jcef.commit");
-        if (commitResource != null) {
-            return new BufferedReader(new InputStreamReader(commitResource.openStream())).readLine();
-        }
+        return readCommit(CefApp.class.getClassLoader().getResource("jcef.commit"));
+    }
 
-        return null;
+    private static @Nullable String readCommit(@Nullable URL resource) throws IOException {
+        if (resource == null) {
+            return null;
+        }
+        try (var reader = new BufferedReader(new InputStreamReader(resource.openStream()))) {
+            return reader.readLine();
+        }
     }
 
 }
