@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import sun.misc.Signal;
 
 /**
  * An API to create Chromium web browsers in Minecraft. Uses
@@ -103,6 +104,7 @@ public enum CefRuntime {
                 return false;
             }
             LOGGER.info("Chromium Embedded Framework initialized");
+            takeBackSignals();
         }
         app = new CefAppWrapper(CefHelper.getCefApp());
         client = new CefClientWrapper(CefHelper.getCefClient());
@@ -120,6 +122,15 @@ public enum CefRuntime {
             };
         }
         return true;
+    }
+
+    private static void takeBackSignals() {
+        for (String name : new String[]{"TERM", "INT"}) {
+            try {
+                Signal.handle(new Signal(name), signal -> Runtime.getRuntime().exit(128 + signal.getNumber()));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
     }
 
     private void logJavaCefMismatch() {
