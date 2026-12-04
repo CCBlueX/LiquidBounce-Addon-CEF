@@ -185,6 +185,10 @@ class CefBackedBrowser(
     }
 
     override fun close() {
+        if (isClosed) {
+            return
+        }
+        isClosed = true
         renderer.close()
         inputListener?.close()
         backend.removeBrowser(this)
@@ -193,6 +197,8 @@ class CefBackedBrowser(
         // Only after the browser is gone, since the context outlives nothing else.
         requestContext?.dispose()
     }
+
+    private var isClosed = false
 
     override fun update(width: Int, height: Int) {
         if (!viewport.fullScreen) {

@@ -57,27 +57,6 @@ tasks.named<JavaExec>("runClientGameTest") {
     providers.gradleProperty("gametest.libraries").orNull?.let { environment("LB_BROWSER_LIBRARIES", it) }
 }
 
-// JCEF's Java side comes from the java-cef submodule, the natives of the same commit are downloaded at runtime.
-sourceSets {
-    create("jcef") {
-        java {
-            srcDir("java-cef/java")
-            exclude("**/tests/**")
-        }
-    }
-    main {
-        compileClasspath += sourceSets["jcef"].output
-        runtimeClasspath += sourceSets["jcef"].output
-    }
-    test {
-        compileClasspath += sourceSets["jcef"].output
-        runtimeClasspath += sourceSets["jcef"].output
-    }
-    named("gametest") {
-        runtimeClasspath += sourceSets["jcef"].output
-    }
-}
-
 val jcefCommit = providers.exec {
     commandLine("git", "-C", "java-cef", "rev-parse", "HEAD")
 }.standardOutput.asText.map(String::trim)
@@ -108,6 +87,11 @@ dependencies {
         exclude(group = "net.ccbluex", module = "mcef")
     }
 
+    compileOnly(project(":jcef"))
+    localRuntime(project(":jcef"))
+    include(project(":jcef"))
+
+    testImplementation(project(":jcef"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
 }
@@ -146,7 +130,9 @@ tasks.processResources {
         )
     }
 
-    from(generateJcefCommit)
+    from(generateJcefCommit) {
+        into("net/ccbluex/liquidbounce/cef")
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -177,7 +163,6 @@ kotlin {
 }
 
 tasks.jar {
-    from(sourceSets["jcef"].output)
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }
     }

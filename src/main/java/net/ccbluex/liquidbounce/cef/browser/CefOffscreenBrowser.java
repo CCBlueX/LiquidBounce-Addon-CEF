@@ -561,6 +561,11 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     }
 
     @Override
+    public boolean isClosed() {
+        return super.isClosed();
+    }
+
+    @Override
     protected void finalize() throws Throwable {
         mc.schedule(renderer::close);
         super.finalize();

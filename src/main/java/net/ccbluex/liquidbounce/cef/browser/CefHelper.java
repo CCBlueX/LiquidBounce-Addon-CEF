@@ -148,6 +148,19 @@ public final class CefHelper {
         return initialized = true;
     }
 
+    public static void attach() {
+        cefAppInstance = CefApp.getInstance();
+        cefClientInstance = cefAppInstance.createClient();
+        initialized = true;
+    }
+
+    public static void release() {
+        if (isInitialized()) {
+            initialized = false;
+            cefClientInstance.dispose();
+        }
+    }
+
     public static void shutdown() {
         if (isInitialized()) {
             initialized = false;
