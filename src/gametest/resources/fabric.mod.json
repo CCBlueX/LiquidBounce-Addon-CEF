@@ -7,7 +7,8 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "net.ccbluex.liquidbounce.cef.gametest.CefGameTest"
+      "net.ccbluex.liquidbounce.cef.gametest.CefGameTest",
+      "net.ccbluex.liquidbounce.cef.gametest.FileDropGameTest"
     ]
   },
   "depends": {

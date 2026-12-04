@@ -4,6 +4,7 @@ import net.ccbluex.liquidbounce.api.core.HttpClient
 import net.ccbluex.liquidbounce.api.interceptors.DefaultHeaderInterceptor
 import net.ccbluex.liquidbounce.cef.CefRuntime
 import net.ccbluex.liquidbounce.cef.browser.CefBackedBrowser
+import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowser
 import net.ccbluex.liquidbounce.cef.download.CefNativesProgressForwarder
 import net.ccbluex.liquidbounce.cef.download.HashValidator
 import net.ccbluex.liquidbounce.cef.error.CefQuickFixes
@@ -173,6 +174,13 @@ class CefBrowserBackend : BrowserBackend, EventListener {
                             "$status (code $errorCode, $errorString)"
                     )
                 }
+
+                override fun onOpenURLFromTab(
+                    cefBrowser: CefBrowser,
+                    frame: CefFrame?,
+                    targetUrl: String,
+                    userGesture: Boolean
+                ) = cefBrowser is CefOffscreenBrowser && cefBrowser.isOpeningDroppedFile(targetUrl)
             })
 
             CefRuntime.INSTANCE.client.addLoadHandler(object : CefLoadHandlerAdapter() {
@@ -252,6 +260,12 @@ class CefBrowserBackend : BrowserBackend, EventListener {
     }
 
     fun getBrowserByApi(apiInstance: CefBrowser) = browsers.find { it.browserApi == apiInstance }
+
+    fun dropFiles(paths: List<String>, windowX: Float, windowY: Float) {
+        val x = windowX.toDouble() * mc.window.width / mc.window.screenWidth
+        val y = windowY.toDouble() * mc.window.height / mc.window.screenHeight
+        browsers.firstOrNull { it.acceptsInputAt(x, y) }?.dropFiles(paths, x, y)
+    }
 
     private fun markInitialized(apiInstance: CefBrowser) {
         val browser = getBrowserByApi(apiInstance)
