@@ -47,6 +47,8 @@ import org.lwjgl.system.MemoryUtil;
 
 import java.awt.*;
 import java.nio.ByteBuffer;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 import static net.ccbluex.liquidbounce.cef.CefRuntime.mc;
@@ -65,6 +67,9 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
      * Stores information about drag & drop.
      */
     private final CefDragContext dragContext = new CefDragContext();
+    private @Nullable Point pendingFileDrop;
+    private int pendingFileDropAnswers;
+    private @Nullable List<String> droppedFileUrls;
     /**
      * A listener that defines that happens when a cursor changes in the browser.
      * E.g. when you've hovered over a button, an input box, are selecting text, etc...
@@ -517,6 +522,8 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     // Drag & drop
     @Override
     public boolean startDragging(CefBrowser browser, CefDragData dragData, int mask, int x, int y) {
+        pendingFileDrop = null;
+        droppedFileUrls = null;
         dragContext.startDragging(dragData, mask);
         this.dragTargetDragEnter(dragContext.getDragData(), new Point(x, y), btnMask, dragContext.getMask());
         // Indicates to CEF to not handle the drag event natively
@@ -526,6 +533,11 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
 
     @Override
     public void updateDragCursor(CefBrowser browser, int operation) {
+        if (pendingFileDrop != null && ++pendingFileDropAnswers == 2) {
+            dragTargetDrop(pendingFileDrop, 0);
+            pendingFileDrop = null;
+        }
+
         if (dragContext.updateCursor(operation)) {
             // If the cursor to display for the drag event changes, then update the cursor
             this.onCursorChange(this, dragContext.getVirtualCursor(dragContext.getActualCursor()));
@@ -551,6 +563,28 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
         dragTargetDragLeave();
         dragContext.stopDragging();
         this.onCursorChange(this, dragContext.getActualCursor());
+    }
+
+    public void dropFiles(List<String> paths, int x, int y) {
+        var dragData = CefDragData.create();
+        for (var path : paths) {
+            dragData.addFile(path, null);
+        }
+
+        droppedFileUrls = paths.stream().map(path -> Path.of(path).toUri().toString()).toList();
+        pendingFileDrop = new Point(x, y);
+        pendingFileDropAnswers = 0;
+        dragTargetDragEnter(dragData, pendingFileDrop, 0, CefDragData.DragOperations.DRAG_OPERATION_COPY);
+        dragTargetDragOver(pendingFileDrop, 0, CefDragData.DragOperations.DRAG_OPERATION_COPY);
+        dragData.dispose();
+    }
+
+    public boolean isOpeningDroppedFile(String url) {
+        var matches = droppedFileUrls != null && droppedFileUrls.contains(url);
+        if (matches) {
+            droppedFileUrls = null;
+        }
+        return matches;
     }
 
     // Closing

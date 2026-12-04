@@ -4,7 +4,8 @@
   "package": "net.ccbluex.liquidbounce.cef.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "MixinRenderSystem"
+    "MixinRenderSystem",
+    "MixinSDLEventHandler"
   ],
   "injectors": {
     "defaultRequire": 1

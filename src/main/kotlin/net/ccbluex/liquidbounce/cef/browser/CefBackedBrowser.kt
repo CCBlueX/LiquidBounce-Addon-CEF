@@ -243,6 +243,17 @@ class CefBackedBrowser(
         browserApi.sendMouseWheel(scaledX, scaledY, delta)
     }
 
+    internal fun acceptsInputAt(x: Double, y: Double) =
+        visible && inputListener?.acceptor?.acceptsInput() == true &&
+            x >= viewport.x && x < viewport.x + viewport.width &&
+            y >= viewport.y && y < viewport.y + viewport.height
+
+    internal fun dropFiles(paths: List<String>, x: Double, y: Double) {
+        val (localX, localY) = viewport.transform(x, y)
+        val (scaledX, scaledY) = viewport.transformMouse(localX, localY, GlobalBrowserSettings.quality)
+        browserApi.dropFiles(paths, scaledX, scaledY)
+    }
+
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) {
         browserApi.setFocus(true)
         browserApi.sendKeyPress(scanCode, keyCode, modifiers)
