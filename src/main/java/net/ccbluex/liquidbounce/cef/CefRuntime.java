@@ -23,6 +23,7 @@ package net.ccbluex.liquidbounce.cef;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.ccbluex.liquidbounce.cef.browser.*;
+import net.ccbluex.liquidbounce.cef.jcef.ShutdownSignals;
 import net.minecraft.client.Minecraft;
 import org.cef.CefApp;
 import org.cef.browser.CefRequestContext;
@@ -39,7 +40,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
-import sun.misc.Signal;
 
 /**
  * An API to create Chromium web browsers in Minecraft. Uses
@@ -104,7 +104,7 @@ public enum CefRuntime {
                 return false;
             }
             LOGGER.info("Chromium Embedded Framework initialized");
-            takeBackSignals();
+            ShutdownSignals.install();
         }
         app = new CefAppWrapper(CefHelper.getCefApp());
         client = new CefClientWrapper(CefHelper.getCefClient());
@@ -122,15 +122,6 @@ public enum CefRuntime {
             };
         }
         return true;
-    }
-
-    private static void takeBackSignals() {
-        for (String name : new String[]{"TERM", "INT"}) {
-            try {
-                Signal.handle(new Signal(name), signal -> Runtime.getRuntime().exit(128 + signal.getNumber()));
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
     }
 
     private void logJavaCefMismatch() {
