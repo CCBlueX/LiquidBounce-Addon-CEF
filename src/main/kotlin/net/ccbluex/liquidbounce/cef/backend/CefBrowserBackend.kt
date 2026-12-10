@@ -59,7 +59,7 @@ class CefBrowserBackend : BrowserBackend, EventListener {
 
     override val isInitialized: Boolean
         get() = CefRuntime.INSTANCE.isInitialized
-    override var browsers = mutableListOf<CefBackedBrowser>()
+    override val browsers = mutableListOf<CefBackedBrowser>()
 
     @Suppress("ThrowingExceptionsWithoutMessageOrCause")
     override fun makeDependenciesAvailable(taskManager: TaskManager, whenAvailable: () -> Unit) {
@@ -71,7 +71,7 @@ class CefBrowserBackend : BrowserBackend, EventListener {
                 userAgent = HttpClient.DEFAULT_AGENT
                 // The natives download reads the status of its range probes itself, the API client would throw on them
                 okHttpClient = HttpClient.client.newBuilder()
-                    .apply { interceptors().removeAll { it !is DefaultHeaderInterceptor } }
+                    .apply { interceptors().removeIf { it !is DefaultHeaderInterceptor } }
                     .build()
                 cacheDirectory = cacheFolder.resolve(processStart.toString(16)).apply {
                     deleteOnExit()
