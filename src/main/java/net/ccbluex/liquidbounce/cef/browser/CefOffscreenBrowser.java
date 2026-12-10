@@ -526,9 +526,7 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
         droppedFileUrls = null;
         dragContext.startDragging(dragData, mask);
         this.dragTargetDragEnter(dragContext.getDragData(), new Point(x, y), btnMask, dragContext.getMask());
-        // Indicates to CEF to not handle the drag event natively
-        // reason: native drag handling doesn't work with off-screen rendering
-        return false;
+        return true;
     }
 
     @Override
@@ -553,14 +551,19 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     }
 
     public void finishDragging(int x, int y) {
-        dragTargetDrop(new Point(x, y), btnMask);
-        dragTargetDragLeave();
-        dragContext.stopDragging();
-        this.onCursorChange(this, dragContext.getActualCursor());
+        var point = new Point(x, y);
+        dragTargetDrop(point, btnMask);
+        endDragSource(point, dragContext.getOperation());
     }
 
-    public void cancelDrag() {
+    public void cancelDrag(int x, int y) {
         dragTargetDragLeave();
+        endDragSource(new Point(x, y), CefDragData.DragOperations.DRAG_OPERATION_NONE);
+    }
+
+    private void endDragSource(Point point, int operation) {
+        dragSourceEndedAt(point, operation);
+        dragSourceSystemDragEnded();
         dragContext.stopDragging();
         this.onCursorChange(this, dragContext.getActualCursor());
     }

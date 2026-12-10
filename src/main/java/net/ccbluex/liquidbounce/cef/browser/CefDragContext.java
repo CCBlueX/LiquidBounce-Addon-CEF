@@ -27,6 +27,7 @@ import org.cef.misc.CefCursorType;
 public class CefDragContext {
     private CefDragData dragData = null;
     private int dragMask = 0;
+    private int operation = 0;
     private int cursorOverride = -1;
     private int actualCursor = -1;
 
@@ -91,9 +92,14 @@ public class CefDragContext {
         return actualCursor;
     }
 
+    public int getOperation() {
+        return operation;
+    }
+
     public void startDragging(CefDragData dragData, int mask) {
         this.dragData = dragData;
         this.dragMask = mask;
+        this.operation = 0;
     }
 
     public void stopDragging() {
@@ -105,6 +111,7 @@ public class CefDragContext {
 
     public boolean updateCursor(int operation) {
         if (dragData == null) return false;
+        this.operation = operation;
 
         int currentOverride = cursorOverride;
 
