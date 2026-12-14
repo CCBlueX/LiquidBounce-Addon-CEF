@@ -18,7 +18,7 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef;
+package net.ccbluex.liquidbounce.cef.runtime;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;

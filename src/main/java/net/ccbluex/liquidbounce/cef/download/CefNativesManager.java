@@ -19,10 +19,11 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef;
+package net.ccbluex.liquidbounce.cef.download;
 
-import net.ccbluex.liquidbounce.cef.download.CefProvidedNativesManager;
-import net.ccbluex.liquidbounce.cef.listeners.CefNativesProgressListener;
+import net.ccbluex.liquidbounce.cef.runtime.CefPlatform;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntimeSettings;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 
@@ -33,8 +34,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.ccbluex.liquidbounce.cef.utils.FileUtils.downloadFile;
-import static net.ccbluex.liquidbounce.cef.utils.FileUtils.extractTarGz;
+import static net.ccbluex.liquidbounce.cef.download.FileUtils.downloadFile;
+import static net.ccbluex.liquidbounce.cef.download.FileUtils.extractTarGz;
 
 /**
  * A downloader and extraction tool for java-cef builds.
@@ -112,7 +113,7 @@ public class CefNativesManager {
         return commitDirectory;
     }
 
-    static CefNativesManager newResourceManager() throws IOException {
+    public static CefNativesManager newResourceManager() throws IOException {
         var javaCefCommit = CefRuntime.INSTANCE.getJavaCefCommit();
         CefRuntime.INSTANCE.getLogger().info("JCEF Commit: {}", javaCefCommit);
         var settings = CefRuntime.INSTANCE.getSettings();

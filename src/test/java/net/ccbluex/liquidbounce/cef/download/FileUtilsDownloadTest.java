@@ -18,13 +18,13 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef.utils;
+package net.ccbluex.liquidbounce.cef.download;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
-import net.ccbluex.liquidbounce.cef.MultiPartDownloadConfig;
-import net.ccbluex.liquidbounce.cef.listeners.CefNativesProgressListener;
+import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
+import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

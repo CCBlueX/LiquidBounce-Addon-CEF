@@ -23,9 +23,9 @@ package net.ccbluex.liquidbounce.cef.browser;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.ccbluex.liquidbounce.cef.CefRuntime;
-import net.ccbluex.liquidbounce.cef.CefPlatform;
-import net.ccbluex.liquidbounce.cef.cursor.CefCursorHelper;
+import net.ccbluex.liquidbounce.cef.frame.CefTextureRenderer;
+import net.ccbluex.liquidbounce.cef.runtime.CefPlatform;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.input.KeyEvent;
 import org.cef.browser.CefBrowser;
@@ -49,7 +49,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
-import static net.ccbluex.liquidbounce.cef.CefRuntime.mc;
+import static net.ccbluex.liquidbounce.cef.runtime.CefRuntime.mc;
 
 /**
  * An instance of an "Off-screen rendered" Chromium web browser.

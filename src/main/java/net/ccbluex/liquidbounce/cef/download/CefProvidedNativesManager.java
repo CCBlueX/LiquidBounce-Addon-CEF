@@ -1,7 +1,7 @@
 package net.ccbluex.liquidbounce.cef.download;
 
-import net.ccbluex.liquidbounce.cef.CefNativesManager;
-import net.ccbluex.liquidbounce.cef.CefPlatform;
+import net.ccbluex.liquidbounce.cef.download.CefNativesManager;
+import net.ccbluex.liquidbounce.cef.runtime.CefPlatform;
 
 import java.io.File;
 

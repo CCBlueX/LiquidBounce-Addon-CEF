@@ -18,7 +18,7 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef.listeners;
+package net.ccbluex.liquidbounce.cef.download;
 
 public interface CefNativesProgressListener {
 

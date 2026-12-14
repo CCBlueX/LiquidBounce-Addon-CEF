@@ -1,4 +1,4 @@
-package net.ccbluex.liquidbounce.cef;
+package net.ccbluex.liquidbounce.cef.frame;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

@@ -19,8 +19,9 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef;
+package net.ccbluex.liquidbounce.cef.runtime;
 
+import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
 import okhttp3.OkHttpClient;
 import org.jspecify.annotations.Nullable;
 

@@ -9,11 +9,11 @@
  * version 2.1 of the License, or (at your option) any later version.
  */
 
-package net.ccbluex.liquidbounce.cef.browser;
+package net.ccbluex.liquidbounce.cef.frame;
 
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import net.ccbluex.liquidbounce.cef.CefRuntime;
-import net.ccbluex.liquidbounce.cef.utils.EglUtils;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
+import net.ccbluex.liquidbounce.cef.frame.EglUtils;
 import org.cef.handler.CefAcceleratedPaintInfo;
 import org.cef.handler.CefAcceleratedPaintInfoLinux;
 import org.jspecify.annotations.NullMarked;

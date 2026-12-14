@@ -1,6 +1,6 @@
-package net.ccbluex.liquidbounce.cef.utils;
+package net.ccbluex.liquidbounce.cef.frame;
 
-import net.ccbluex.liquidbounce.cef.CefRuntime;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.egl.EGL;
 import org.lwjgl.egl.EGL14;

@@ -19,7 +19,7 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef.browser;
+package net.ccbluex.liquidbounce.cef.frame;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
@@ -31,7 +31,7 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.renderpearl.backend.opengl.GlTexture;
-import net.ccbluex.liquidbounce.cef.CefRuntime;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.resources.Identifier;
 import org.cef.handler.CefAcceleratedPaintInfo;
@@ -45,7 +45,7 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.UUID;
 
-import static net.ccbluex.liquidbounce.cef.CefRuntime.mc;
+import static net.ccbluex.liquidbounce.cef.runtime.CefRuntime.mc;
 
 @NullMarked
 public class CefTextureRenderer implements Closeable {
@@ -74,7 +74,7 @@ public class CefTextureRenderer implements Closeable {
     private boolean unpainted = true;
     private boolean isAccelerated = false;
 
-    protected CefTextureRenderer(boolean transparent) {
+    public CefTextureRenderer(boolean transparent) {
         this.transparent = transparent;
         // Generate a unique ResourceLocation for this renderer
         String uniqueId = UUID.randomUUID().toString().toLowerCase().replace("-", "");
@@ -193,7 +193,7 @@ public class CefTextureRenderer implements Closeable {
      * @param width  The width of the texture.
      * @param height The height of the texture.
      */
-    protected void onAcceleratedPaint(CefAcceleratedPaintInfo info, int width, int height) {
+    public void onAcceleratedPaint(CefAcceleratedPaintInfo info, int width, int height) {
         RenderSystem.assertOnRenderThread();
 
         if (transparent) {
@@ -218,7 +218,7 @@ public class CefTextureRenderer implements Closeable {
      * @param width  The width of the texture.
      * @param height The height of the texture.
      */
-    protected void onPaint(ByteBuffer buffer, int width, int height) {
+    public void onPaint(ByteBuffer buffer, int width, int height) {
         RenderSystem.assertOnRenderThread();
 
         var texture = ensureTexture(width, height);
@@ -250,7 +250,7 @@ public class CefTextureRenderer implements Closeable {
      * @param destOffsetX  The destination x offset added to every dirty rect.
      * @param destOffsetY  The destination y offset added to every dirty rect.
      */
-    protected void onPaint(
+    public void onPaint(
             ByteBuffer buffer,
             int sourceWidth,
             int sourceHeight,
@@ -358,7 +358,7 @@ public class CefTextureRenderer implements Closeable {
         }
     }
 
-    protected void onPaint(
+    public void onPaint(
             ByteBuffer buffer,
             int sourceWidth,
             int sourceHeight,

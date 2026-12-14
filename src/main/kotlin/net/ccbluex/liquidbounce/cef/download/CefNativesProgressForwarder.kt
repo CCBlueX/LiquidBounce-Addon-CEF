@@ -1,7 +1,7 @@
 package net.ccbluex.liquidbounce.cef.download
 
 import net.ccbluex.liquidbounce.integration.task.type.Task
-import net.ccbluex.liquidbounce.cef.listeners.CefNativesProgressListener
+import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener
 
 internal class CefNativesProgressForwarder(val task: Task) : CefNativesProgressListener {
 

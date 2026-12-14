@@ -18,10 +18,10 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef.utils;
+package net.ccbluex.liquidbounce.cef.download;
 
-import net.ccbluex.liquidbounce.cef.MultiPartDownloadConfig;
-import net.ccbluex.liquidbounce.cef.listeners.CefNativesProgressListener;
+import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
+import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener;
 import net.ccbluex.liquidbounce.utils.io.PathExtKt;
 import okhttp3.*;
 import org.jspecify.annotations.Nullable;

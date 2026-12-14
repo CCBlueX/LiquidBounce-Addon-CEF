@@ -1,110 +1,6 @@
-public final class net/ccbluex/liquidbounce/cef/CefAccelerationSupport {
-	public static fun getAccelerationSupport ()Lnet/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support;
-	public static fun isX11AcceleratedPaintPossible ()Z
-}
-
-public final class net/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support : java/lang/Enum {
-	public static final field DEFAULT Lnet/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support;
-	public static final field OPT_IN Lnet/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support;
-	public static final field UNSUPPORTED Lnet/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support;
-	public static fun valueOf (Ljava/lang/String;)Lnet/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support;
-	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/CefAccelerationSupport$Support;
-}
-
 public final class net/ccbluex/liquidbounce/cef/CefAddon : net/ccbluex/liquidbounce/features/addon/LiquidBounceAddon {
 	public fun <init> ()V
 	public fun onInitialize ()V
-}
-
-public class net/ccbluex/liquidbounce/cef/CefNativesManager {
-	public field hostCounter I
-	protected fun <init> ([Ljava/lang/String;Ljava/lang/String;Lnet/ccbluex/liquidbounce/cef/CefPlatform;Ljava/io/File;)V
-	public fun downloadJcef ()V
-	public fun getCommitDirectory ()Ljava/io/File;
-	public fun getHosts ()[Ljava/lang/String;
-	public fun getJavaCefChecksumDownloadUrl ()Ljava/lang/String;
-	public fun getJavaCefDownloadUrl ()Ljava/lang/String;
-	public fun getPlatformDirectory ()Ljava/io/File;
-	public fun isSystemCompatible ()Z
-	public fun registerProgressListener (Lnet/ccbluex/liquidbounce/cef/listeners/CefNativesProgressListener;)V
-	public fun requiresDownload ()Z
-}
-
-public final class net/ccbluex/liquidbounce/cef/CefPlatform : java/lang/Enum {
-	public static final field LINUX_AMD64 Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public static final field LINUX_ARM64 Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public static final field MACOS_AMD64 Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public static final field MACOS_ARM64 Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public static final field WINDOWS_AMD64 Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public static final field WINDOWS_ARM64 Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public fun getNormalizedName ()Ljava/lang/String;
-	public static fun getPlatform ()Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public fun isLinux ()Z
-	public fun isMacOS ()Z
-	public fun isSystemCompatible ()Z
-	public fun isWindows ()Z
-	public fun requiredLibraries ()[Ljava/lang/String;
-	public static fun valueOf (Ljava/lang/String;)Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/CefPlatform;
-}
-
-public final class net/ccbluex/liquidbounce/cef/CefRuntime : java/lang/Enum {
-	public static final field INSTANCE Lnet/ccbluex/liquidbounce/cef/CefRuntime;
-	public final field LOGGER Lorg/slf4j/Logger;
-	public static final field mc Lnet/minecraft/client/Minecraft;
-	public fun createBrowser (Ljava/lang/String;ZIILnet/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowserSettings;Lorg/cef/browser/CefRequestContext;)Lnet/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowser;
-	public fun getApp ()Lorg/cef/CefApp;
-	public fun getClient ()Lnet/ccbluex/liquidbounce/cef/browser/CefClientWrapper;
-	public fun getJavaCefCommit ()Ljava/lang/String;
-	public fun getLogger ()Lorg/slf4j/Logger;
-	public fun getResourceManager ()Lnet/ccbluex/liquidbounce/cef/CefNativesManager;
-	public fun getSettings ()Lnet/ccbluex/liquidbounce/cef/CefRuntimeSettings;
-	public fun initialize ()Z
-	public fun isInitialized ()Z
-	public static fun isRunning ()Z
-	public fun newResourceManager ()Lnet/ccbluex/liquidbounce/cef/CefNativesManager;
-	public fun release ()V
-	public fun shutdown ()V
-	public fun terminate ()V
-	public static fun valueOf (Ljava/lang/String;)Lnet/ccbluex/liquidbounce/cef/CefRuntime;
-	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/CefRuntime;
-}
-
-public class net/ccbluex/liquidbounce/cef/CefRuntimeSettings {
-	public fun <init> ()V
-	public fun appendCefSwitches ([Ljava/lang/String;)V
-	public fun getCacheDirectory ()Ljava/io/File;
-	public fun getCefSwitches ()Ljava/util/List;
-	public fun getHosts ()Ljava/util/List;
-	public fun getLibrariesDirectory ()Ljava/io/File;
-	public fun getLogFile ()Ljava/io/File;
-	public fun getMultiPartDownloadConfig ()Lnet/ccbluex/liquidbounce/cef/MultiPartDownloadConfig;
-	public fun getOkHttpClient ()Lokhttp3/OkHttpClient;
-	public fun getUserAgent ()Ljava/lang/String;
-	public fun setCacheDirectory (Ljava/io/File;)V
-	public fun setLibrariesDirectory (Ljava/io/File;)V
-	public fun setLogFile (Ljava/io/File;)V
-	public fun setOkHttpClient (Lokhttp3/OkHttpClient;)V
-	public fun setUserAgent (Ljava/lang/String;)V
-}
-
-public final class net/ccbluex/liquidbounce/cef/MultiPartDownloadConfig : java/lang/Record {
-	public static final field DEFAULT Lnet/ccbluex/liquidbounce/cef/MultiPartDownloadConfig;
-	public static final field DEFAULT_MAX_CONCURRENCY I
-	public static final field DEFAULT_MAX_PART_RETRIES I
-	public static final field DEFAULT_MIN_PART_SIZE_BYTES J
-	public static final field DEFAULT_RETRY_BACKOFF_MILLIS J
-	public static final field DISABLED Lnet/ccbluex/liquidbounce/cef/MultiPartDownloadConfig;
-	public fun <init> (ZIJ)V
-	public fun <init> (ZIJIJ)V
-	public fun enabled ()Z
-	public final fun equals (Ljava/lang/Object;)Z
-	public final fun hashCode ()I
-	public fun maxConcurrency ()I
-	public fun maxPartRetries ()I
-	public fun minPartSizeBytes ()J
-	public fun retryBackoffMillis ()J
-	public final fun toString ()Ljava/lang/String;
 }
 
 public class net/ccbluex/liquidbounce/cef/browser/CefClientWrapper : org/cef/handler/CefLoadHandler {
@@ -117,16 +13,9 @@ public class net/ccbluex/liquidbounce/cef/browser/CefClientWrapper : org/cef/han
 	public fun onLoadingStateChange (Lorg/cef/browser/CefBrowser;ZZZ)V
 }
 
-public class net/ccbluex/liquidbounce/cef/browser/CefDirectTexture : net/minecraft/client/renderer/texture/AbstractTexture {
+public class net/ccbluex/liquidbounce/cef/browser/CefCursorHelper {
 	public fun <init> ()V
-	public fun close ()V
-	public synthetic fun getTexture ()Lcom/mojang/renderpearl/api/textures/GpuTexture;
-	public fun getTexture ()Lcom/mojang/renderpearl/backend/opengl/GlTexture;
-	public fun getTextureSetup ()Lnet/minecraft/client/gui/render/TextureSetup;
-	public synthetic fun getTextureView ()Lcom/mojang/renderpearl/api/textures/GpuTextureView;
-	public fun getTextureView ()Lcom/mojang/renderpearl/backend/opengl/GlTextureView;
-	public fun setDirectTextureId (III)V
-	public fun setOwnedDirectTextureId (III)V
+	public static fun getCursorType (Lorg/cef/misc/CefCursorType;)Lcom/mojang/blaze3d/platform/cursor/CursorType;
 }
 
 public class net/ccbluex/liquidbounce/cef/browser/CefDragContext {
@@ -142,16 +31,6 @@ public class net/ccbluex/liquidbounce/cef/browser/CefDragContext {
 	public fun updateCursor (I)Z
 }
 
-public final class net/ccbluex/liquidbounce/cef/browser/CefHelper {
-	public static fun attach ()V
-	public static fun getCefApp ()Lorg/cef/CefApp;
-	public static fun getCefClient ()Lorg/cef/CefClient;
-	public static fun init ()Z
-	public static fun isInitialized ()Z
-	public static fun release ()V
-	public static fun shutdown ()V
-}
-
 public class net/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowser : org/cef/browser/CefBrowserOsr {
 	protected field popupDrawn Z
 	protected field popupGraphics Ljava/nio/ByteBuffer;
@@ -163,7 +42,7 @@ public class net/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowser : org/cef/
 	public fun dropFiles (Ljava/util/List;II)V
 	protected fun finalize ()V
 	public fun finishDragging (II)V
-	public fun getRenderer ()Lnet/ccbluex/liquidbounce/cef/browser/CefTextureRenderer;
+	public fun getRenderer ()Lnet/ccbluex/liquidbounce/cef/frame/CefTextureRenderer;
 	public fun isClosed ()Z
 	public fun isOpeningDroppedFile (Ljava/lang/String;)Z
 	public fun isTextureReady ()Z
@@ -190,8 +69,89 @@ public class net/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowserSettings : 
 	public fun <init> (IZ)V
 }
 
-public class net/ccbluex/liquidbounce/cef/browser/CefTextureRenderer : java/io/Closeable {
-	protected fun <init> (Z)V
+public class net/ccbluex/liquidbounce/cef/download/CefNativesManager {
+	public field hostCounter I
+	protected fun <init> ([Ljava/lang/String;Ljava/lang/String;Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;Ljava/io/File;)V
+	public fun downloadJcef ()V
+	public fun getCommitDirectory ()Ljava/io/File;
+	public fun getHosts ()[Ljava/lang/String;
+	public fun getJavaCefChecksumDownloadUrl ()Ljava/lang/String;
+	public fun getJavaCefDownloadUrl ()Ljava/lang/String;
+	public fun getPlatformDirectory ()Ljava/io/File;
+	public fun isSystemCompatible ()Z
+	public static fun newResourceManager ()Lnet/ccbluex/liquidbounce/cef/download/CefNativesManager;
+	public fun registerProgressListener (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;)V
+	public fun requiresDownload ()Z
+}
+
+public abstract interface class net/ccbluex/liquidbounce/cef/download/CefNativesProgressListener {
+	public abstract fun onComplete ()V
+	public abstract fun onFileEnd (Ljava/lang/String;)V
+	public abstract fun onFileProgress (Ljava/lang/String;JJZ)V
+	public abstract fun onFileStart (Ljava/lang/String;)V
+	public abstract fun onProgressUpdate (Ljava/lang/String;F)V
+}
+
+public class net/ccbluex/liquidbounce/cef/download/CefProvidedNativesManager : net/ccbluex/liquidbounce/cef/download/CefNativesManager {
+	public fun <init> (Ljava/io/File;[Ljava/lang/String;Ljava/lang/String;Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;Ljava/io/File;)V
+	public fun downloadJcef ()V
+	public fun getPlatformDirectory ()Ljava/io/File;
+	public fun requiresDownload ()Z
+}
+
+public class net/ccbluex/liquidbounce/cef/download/FileUtils {
+	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;)V
+	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;)V
+	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;Lokhttp3/OkHttpClient;)V
+	public static fun extractTarGz (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/io/File;Ljava/io/File;)V
+}
+
+public final class net/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig : java/lang/Record {
+	public static final field DEFAULT Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;
+	public static final field DEFAULT_MAX_CONCURRENCY I
+	public static final field DEFAULT_MAX_PART_RETRIES I
+	public static final field DEFAULT_MIN_PART_SIZE_BYTES J
+	public static final field DEFAULT_RETRY_BACKOFF_MILLIS J
+	public static final field DISABLED Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;
+	public fun <init> (ZIJ)V
+	public fun <init> (ZIJIJ)V
+	public fun enabled ()Z
+	public final fun equals (Ljava/lang/Object;)Z
+	public final fun hashCode ()I
+	public fun maxConcurrency ()I
+	public fun maxPartRetries ()I
+	public fun minPartSizeBytes ()J
+	public fun retryBackoffMillis ()J
+	public final fun toString ()Ljava/lang/String;
+}
+
+public final class net/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport {
+	public static fun getAccelerationSupport ()Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
+	public static fun isX11AcceleratedPaintPossible ()Z
+}
+
+public final class net/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support : java/lang/Enum {
+	public static final field DEFAULT Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
+	public static final field OPT_IN Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
+	public static final field UNSUPPORTED Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
+	public static fun valueOf (Ljava/lang/String;)Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
+	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
+}
+
+public class net/ccbluex/liquidbounce/cef/frame/CefDirectTexture : net/minecraft/client/renderer/texture/AbstractTexture {
+	public fun <init> ()V
+	public fun close ()V
+	public synthetic fun getTexture ()Lcom/mojang/renderpearl/api/textures/GpuTexture;
+	public fun getTexture ()Lcom/mojang/renderpearl/backend/opengl/GlTexture;
+	public fun getTextureSetup ()Lnet/minecraft/client/gui/render/TextureSetup;
+	public synthetic fun getTextureView ()Lcom/mojang/renderpearl/api/textures/GpuTextureView;
+	public fun getTextureView ()Lcom/mojang/renderpearl/backend/opengl/GlTextureView;
+	public fun setDirectTextureId (III)V
+	public fun setOwnedDirectTextureId (III)V
+}
+
+public class net/ccbluex/liquidbounce/cef/frame/CefTextureRenderer : java/io/Closeable {
+	public fun <init> (Z)V
 	public fun close ()V
 	public fun getSampler ()Lcom/mojang/renderpearl/api/textures/GpuSampler;
 	public fun getTexture ()Lcom/mojang/renderpearl/api/textures/GpuTexture;
@@ -202,33 +162,13 @@ public class net/ccbluex/liquidbounce/cef/browser/CefTextureRenderer : java/io/C
 	public fun isBGRA ()Z
 	public fun isTextureReady ()Z
 	public fun isUnpainted ()Z
-	protected fun onAcceleratedPaint (Lorg/cef/handler/CefAcceleratedPaintInfo;II)V
-	protected fun onPaint (Ljava/nio/ByteBuffer;II)V
-	protected fun onPaint (Ljava/nio/ByteBuffer;IIIIIIII)V
-	protected fun onPaint (Ljava/nio/ByteBuffer;II[Ljava/awt/Rectangle;II)V
+	public fun onAcceleratedPaint (Lorg/cef/handler/CefAcceleratedPaintInfo;II)V
+	public fun onPaint (Ljava/nio/ByteBuffer;II)V
+	public fun onPaint (Ljava/nio/ByteBuffer;IIIIIIII)V
+	public fun onPaint (Ljava/nio/ByteBuffer;II[Ljava/awt/Rectangle;II)V
 }
 
-public class net/ccbluex/liquidbounce/cef/cursor/CefCursorHelper {
-	public fun <init> ()V
-	public static fun getCursorType (Lorg/cef/misc/CefCursorType;)Lcom/mojang/blaze3d/platform/cursor/CursorType;
-}
-
-public class net/ccbluex/liquidbounce/cef/download/CefProvidedNativesManager : net/ccbluex/liquidbounce/cef/CefNativesManager {
-	public fun <init> (Ljava/io/File;[Ljava/lang/String;Ljava/lang/String;Lnet/ccbluex/liquidbounce/cef/CefPlatform;Ljava/io/File;)V
-	public fun downloadJcef ()V
-	public fun getPlatformDirectory ()Ljava/io/File;
-	public fun requiresDownload ()Z
-}
-
-public abstract interface class net/ccbluex/liquidbounce/cef/listeners/CefNativesProgressListener {
-	public abstract fun onComplete ()V
-	public abstract fun onFileEnd (Ljava/lang/String;)V
-	public abstract fun onFileProgress (Ljava/lang/String;JJZ)V
-	public abstract fun onFileStart (Ljava/lang/String;)V
-	public abstract fun onProgressUpdate (Ljava/lang/String;F)V
-}
-
-public final class net/ccbluex/liquidbounce/cef/utils/EglUtils {
+public final class net/ccbluex/liquidbounce/cef/frame/EglUtils {
 	public fun <init> ()V
 	public static fun eglCreateImageKHR (JJIJLjava/nio/IntBuffer;)J
 	public static fun getCapabilities ()Lorg/lwjgl/egl/EGLCapabilities;
@@ -236,10 +176,71 @@ public final class net/ccbluex/liquidbounce/cef/utils/EglUtils {
 	public static fun load ()V
 }
 
-public class net/ccbluex/liquidbounce/cef/utils/FileUtils {
-	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/listeners/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;)V
-	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/listeners/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lnet/ccbluex/liquidbounce/cef/MultiPartDownloadConfig;)V
-	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/listeners/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lnet/ccbluex/liquidbounce/cef/MultiPartDownloadConfig;Lokhttp3/OkHttpClient;)V
-	public static fun extractTarGz (Lnet/ccbluex/liquidbounce/cef/listeners/CefNativesProgressListener;Ljava/lang/String;Ljava/io/File;Ljava/io/File;)V
+public final class net/ccbluex/liquidbounce/cef/runtime/CefHelper {
+	public static fun attach ()V
+	public static fun getCefApp ()Lorg/cef/CefApp;
+	public static fun getCefClient ()Lorg/cef/CefClient;
+	public static fun init ()Z
+	public static fun isInitialized ()Z
+	public static fun release ()V
+	public static fun shutdown ()V
+}
+
+public final class net/ccbluex/liquidbounce/cef/runtime/CefPlatform : java/lang/Enum {
+	public static final field LINUX_AMD64 Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public static final field LINUX_ARM64 Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public static final field MACOS_AMD64 Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public static final field MACOS_ARM64 Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public static final field WINDOWS_AMD64 Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public static final field WINDOWS_ARM64 Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public fun getNormalizedName ()Ljava/lang/String;
+	public static fun getPlatform ()Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public fun isLinux ()Z
+	public fun isMacOS ()Z
+	public fun isSystemCompatible ()Z
+	public fun isWindows ()Z
+	public fun requiredLibraries ()[Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/runtime/CefPlatform;
+}
+
+public final class net/ccbluex/liquidbounce/cef/runtime/CefRuntime : java/lang/Enum {
+	public static final field INSTANCE Lnet/ccbluex/liquidbounce/cef/runtime/CefRuntime;
+	public final field LOGGER Lorg/slf4j/Logger;
+	public static final field mc Lnet/minecraft/client/Minecraft;
+	public fun createBrowser (Ljava/lang/String;ZIILnet/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowserSettings;Lorg/cef/browser/CefRequestContext;)Lnet/ccbluex/liquidbounce/cef/browser/CefOffscreenBrowser;
+	public fun getApp ()Lorg/cef/CefApp;
+	public fun getClient ()Lnet/ccbluex/liquidbounce/cef/browser/CefClientWrapper;
+	public fun getJavaCefCommit ()Ljava/lang/String;
+	public fun getLogger ()Lorg/slf4j/Logger;
+	public fun getResourceManager ()Lnet/ccbluex/liquidbounce/cef/download/CefNativesManager;
+	public fun getSettings ()Lnet/ccbluex/liquidbounce/cef/runtime/CefRuntimeSettings;
+	public fun initialize ()Z
+	public fun isInitialized ()Z
+	public static fun isRunning ()Z
+	public fun newResourceManager ()Lnet/ccbluex/liquidbounce/cef/download/CefNativesManager;
+	public fun release ()V
+	public fun shutdown ()V
+	public fun terminate ()V
+	public static fun valueOf (Ljava/lang/String;)Lnet/ccbluex/liquidbounce/cef/runtime/CefRuntime;
+	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/runtime/CefRuntime;
+}
+
+public class net/ccbluex/liquidbounce/cef/runtime/CefRuntimeSettings {
+	public fun <init> ()V
+	public fun appendCefSwitches ([Ljava/lang/String;)V
+	public fun getCacheDirectory ()Ljava/io/File;
+	public fun getCefSwitches ()Ljava/util/List;
+	public fun getHosts ()Ljava/util/List;
+	public fun getLibrariesDirectory ()Ljava/io/File;
+	public fun getLogFile ()Ljava/io/File;
+	public fun getMultiPartDownloadConfig ()Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;
+	public fun getOkHttpClient ()Lokhttp3/OkHttpClient;
+	public fun getUserAgent ()Ljava/lang/String;
+	public fun setCacheDirectory (Ljava/io/File;)V
+	public fun setLibrariesDirectory (Ljava/io/File;)V
+	public fun setLogFile (Ljava/io/File;)V
+	public fun setOkHttpClient (Lokhttp3/OkHttpClient;)V
+	public fun setUserAgent (Ljava/lang/String;)V
 }
 

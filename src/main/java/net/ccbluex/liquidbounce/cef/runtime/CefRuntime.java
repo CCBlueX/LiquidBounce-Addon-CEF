@@ -19,10 +19,13 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef;
+package net.ccbluex.liquidbounce.cef.runtime;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.ccbluex.liquidbounce.cef.browser.*;
+import net.ccbluex.liquidbounce.cef.browser.CefClientWrapper;
+import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowser;
+import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowserSettings;
+import net.ccbluex.liquidbounce.cef.download.CefNativesManager;
 import net.ccbluex.liquidbounce.cef.jcef.ShutdownSignals;
 import net.minecraft.client.Minecraft;
 import org.cef.CefApp;
@@ -127,7 +130,7 @@ public enum CefRuntime {
     private void logJavaCefMismatch() {
         try {
             var running = getJavaCefCommit();
-            var bundled = readCommit(CefRuntime.class.getResource("jcef.commit"));
+            var bundled = readCommit(CefRuntime.class.getResource("/net/ccbluex/liquidbounce/cef/jcef.commit"));
             if (bundled != null && !bundled.equals(running)) {
                 LOGGER.info("java-cef {} runs in this game, this add-on comes with {}", running, bundled);
             }

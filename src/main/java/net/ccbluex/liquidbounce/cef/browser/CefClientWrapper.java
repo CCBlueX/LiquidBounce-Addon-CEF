@@ -21,7 +21,7 @@
 
 package net.ccbluex.liquidbounce.cef.browser;
 
-import net.ccbluex.liquidbounce.cef.CefPlatform;
+import net.ccbluex.liquidbounce.cef.runtime.CefPlatform;
 import org.cef.CefClient;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;

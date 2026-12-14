@@ -2,7 +2,7 @@ package net.ccbluex.liquidbounce.cef.backend
 
 import net.ccbluex.liquidbounce.api.core.HttpClient
 import net.ccbluex.liquidbounce.api.interceptors.DefaultHeaderInterceptor
-import net.ccbluex.liquidbounce.cef.CefRuntime
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.cef.browser.CefBackedBrowser
 import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowser
 import net.ccbluex.liquidbounce.cef.download.CefNativesProgressForwarder

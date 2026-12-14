@@ -18,7 +18,7 @@
  * USA
  */
 
-package net.ccbluex.liquidbounce.cef;
+package net.ccbluex.liquidbounce.cef.download;
 
 /**
  * Controls HTTP range-based multipart downloads.
