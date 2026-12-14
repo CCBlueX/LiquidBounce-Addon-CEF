@@ -8,7 +8,7 @@ import org.apache.commons.codec.digest.DigestUtils
 import java.io.File
 import java.util.concurrent.CompletableFuture
 
-object HashValidator {
+internal object HashValidator {
 
     private const val HASH_FILE_NAME = ".hash"
 

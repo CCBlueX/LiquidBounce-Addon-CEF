@@ -21,7 +21,7 @@ import org.joml.component1
 import org.joml.component2
 
 @Suppress("TooManyFunctions")
-class CefBackedBrowser(
+internal class CefBackedBrowser(
     private val backend: CefBrowserBackend,
     url: String,
     viewport: BrowserViewport,

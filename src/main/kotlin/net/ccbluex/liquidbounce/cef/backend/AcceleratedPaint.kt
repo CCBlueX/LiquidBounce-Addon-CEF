@@ -16,13 +16,14 @@ import net.ccbluex.liquidbounce.utils.client.inGame
 import net.ccbluex.liquidbounce.utils.client.logger
 import net.ccbluex.liquidbounce.utils.client.mc
 
-val isBrowserAccelerationDisabled = env("LB_BROWSER_DISABLE_ACCELERATION",
+@get:JvmName("isBrowserAccelerationDisabled")
+internal val isBrowserAccelerationDisabled: Boolean = env("LB_BROWSER_DISABLE_ACCELERATION",
     "net.ccbluex.liquidbounce.browser.disableAcceleration")?.toBoolean() ?: false
 
 /**
  * Whether Chromium hands its frames over as GPU textures instead of pixels.
  */
-object AcceleratedPaint : EventListener {
+internal object AcceleratedPaint : EventListener {
 
     private val mode = GlobalBrowserSettings.enumChoice("AcceleratedPaint", Mode.AUTO).onChanged {
         mc.execute(::reload)

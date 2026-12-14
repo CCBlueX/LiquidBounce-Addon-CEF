@@ -9,7 +9,7 @@ import net.ccbluex.liquidbounce.integration.backend.BrowserBackendProvider
 /**
  * Offers Chromium, through CEF, as the browser of the client's interface. LiquidBounce comes with it.
  */
-class CefAddon : LiquidBounceAddon() {
+public class CefAddon : LiquidBounceAddon() {
 
     override fun onInitialize() {
         registerQuickFix(CefQuickFixes.JCEF_ISNT_COMPATIBLE_WITH_THAT_SYSTEM)

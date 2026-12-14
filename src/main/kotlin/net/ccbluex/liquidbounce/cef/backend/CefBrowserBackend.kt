@@ -48,7 +48,7 @@ private const val CACHE_CLEANUP_THRESHOLD = 1000 * 60 * 60 * 24 * 7 // 7 days
  * @author Izuna <izuna.seikatsu@ccbluex.net>
  */
 @Suppress("TooManyFunctions")
-class CefBrowserBackend : BrowserBackend, EventListener {
+internal class CefBrowserBackend : BrowserBackend, EventListener {
 
     private val cefFolder = ConfigSystem.rootFolder.resolve("mcef")
     // The game tests keep it outside the game directory, which they wipe before every run
