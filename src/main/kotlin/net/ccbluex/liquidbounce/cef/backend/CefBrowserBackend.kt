@@ -232,7 +232,7 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
     override fun update() {
         if (CefRuntime.INSTANCE.isInitialized) {
             try {
-                CefRuntime.INSTANCE.app.handle.N_DoMessageLoopWork()
+                CefRuntime.INSTANCE.app.N_DoMessageLoopWork()
             } catch (e: Exception) {
                 logger.error("Failed to draw browser globally", e)
             }

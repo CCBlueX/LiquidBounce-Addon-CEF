@@ -52,7 +52,7 @@ public enum CefRuntime {
 
     public final Logger LOGGER = LoggerFactory.getLogger("LiquidBounce/CEF");
     private @Nullable CefRuntimeSettings settings;
-    private @Nullable CefAppWrapper app;
+    private @Nullable CefApp app;
     private @Nullable CefClientWrapper client;
     private @Nullable CefNativesManager resourceManager;
     private @Nullable ChromiumLog chromiumLog;
@@ -106,7 +106,7 @@ public enum CefRuntime {
             LOGGER.info("Chromium Embedded Framework initialized");
             ShutdownSignals.install();
         }
-        app = new CefAppWrapper(CefHelper.getCefApp());
+        app = CefHelper.getCefApp();
         client = new CefClientWrapper(CefHelper.getCefClient());
 
         // Handle shutdown events, macOS is special
@@ -138,9 +138,9 @@ public enum CefRuntime {
 
     /**
      * Will assert that CEF has been initialized; throws a {@link RuntimeException} if not.
-     * @return the {@link CefAppWrapper} instance
+     * @return the {@link CefApp} instance
      */
-    public CefAppWrapper getApp() {
+    public CefApp getApp() {
         assertInitialized();
         assert app != null;
         return app;
@@ -160,24 +160,8 @@ public enum CefRuntime {
         return resourceManager;
     }
 
-    /**
-     * Will assert that CEF has been initialized; throws a {@link RuntimeException} if not.
-     * Creates a new Chromium web browser with some starting URL. Can set it to be transparent rendering.
-     * @return the {@link CefOffscreenBrowser} web browser instance
-     */
-    public CefOffscreenBrowser createBrowser(String url, boolean transparent, @Nullable CefOffscreenBrowserSettings browserSettings) {
-        return createBrowser(url, transparent, browserSettings, null);
-    }
-
-    /**
-     * Will assert that CEF has been initialized; throws a {@link RuntimeException} if not.
-     * Creates a new Chromium web browser in the given request context.
-     * @param requestContext the request context to load the browser in, or null for the global one.
-     *                       A context from {@link CefRequestContext#createContext} keeps its cookies
-     *                       and storage in memory only, which is how a private session is made.
-     * @return the {@link CefOffscreenBrowser} web browser instance
-     */
-    public CefOffscreenBrowser createBrowser(String url, boolean transparent, @Nullable CefOffscreenBrowserSettings browserSettings,
+    public CefOffscreenBrowser createBrowser(String url, boolean transparent, int width, int height,
+                                     @Nullable CefOffscreenBrowserSettings browserSettings,
                                      @Nullable CefRequestContext requestContext) {
         assertInitialized();
         assert client != null;
@@ -189,34 +173,9 @@ public enum CefRuntime {
         browser.createImmediately();
         browsers.removeIf(CefOffscreenBrowser::isClosed);
         browsers.add(browser);
-        return browser;
-    }
-
-    /**
-     * Will assert that CEF has been initialized; throws a {@link RuntimeException} if not.
-     * Creates a new Chromium web browser with some starting URL, width, and height.
-     * Can set it to be transparent rendering.
-     * @return the {@link CefOffscreenBrowser} web browser instance
-     */
-    public CefOffscreenBrowser createBrowser(String url, boolean transparent, int width, int height,
-                                     @Nullable CefOffscreenBrowserSettings browserSettings) {
-        return createBrowser(url, transparent, width, height, browserSettings, null);
-    }
-
-    /**
-     * Will assert that CEF has been initialized; throws a {@link RuntimeException} if not.
-     * Creates a new Chromium web browser with some starting URL, width, and height, in the given
-     * request context.
-     * @return the {@link CefOffscreenBrowser} web browser instance
-     */
-    public CefOffscreenBrowser createBrowser(String url, boolean transparent, int width, int height,
-                                     @Nullable CefOffscreenBrowserSettings browserSettings,
-                                     @Nullable CefRequestContext requestContext) {
-        var browser = createBrowser(url, transparent, browserSettings, requestContext);
         browser.resize(width, height);
         return browser;
     }
-
     /**
      * Check if CEF is initialized.
      * @return true if CEF is initialized correctly, false if not

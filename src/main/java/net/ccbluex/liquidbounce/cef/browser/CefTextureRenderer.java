@@ -141,14 +141,6 @@ public class CefTextureRenderer implements Closeable {
     }
 
     /**
-     * Gets the Identifier that can be used with GuiGraphics and other Minecraft rendering methods.
-     * This Identifier is registered with the TextureManager and points to the browser's texture.
-     */
-    public Identifier getIdentifier() {
-        return identifier;
-    }
-
-    /**
      * Check if the texture is ready for rendering with GuiGraphics
      */
     public boolean isTextureReady() {
@@ -169,21 +161,6 @@ public class CefTextureRenderer implements Closeable {
         }
 
         return unpainted;
-    }
-
-    public int getTextureWidth() {
-        return textureWidth;
-    }
-
-    public int getTextureHeight() {
-        return textureHeight;
-    }
-
-    /**
-     * Determines if the renderer is transparent.
-     */
-    public boolean isTransparent() {
-        return transparent;
     }
 
     /**

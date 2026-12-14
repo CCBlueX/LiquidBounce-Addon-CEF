@@ -52,7 +52,7 @@ final class MacAcceleratedPaintBackend implements AcceleratedPaintBackend {
             return null;
         }
 
-        if (macInfo.format != CefConstants.CEF_COLOR_TYPE_BGRA_8888) {
+        if (macInfo.format != CEF_COLOR_TYPE_BGRA_8888) {
             warnUnsupportedFormatOnce(macInfo.format);
             return null;
         }

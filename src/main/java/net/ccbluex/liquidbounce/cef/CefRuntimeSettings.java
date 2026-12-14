@@ -28,7 +28,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 public class CefRuntimeSettings {
 
@@ -60,18 +59,6 @@ public class CefRuntimeSettings {
         return hosts;
     }
 
-    public void setHosts(List<String> hosts) {
-        this.hosts = hosts;
-    }
-
-    public void appendHosts(String... hosts) {
-        this.hosts.addAll(Arrays.asList(hosts));
-    }
-
-    public void removeHosts(String... hosts) {
-        this.hosts.removeAll(Arrays.asList(hosts));
-    }
-
     public String getUserAgent() {
         return userAgent;
     }
@@ -86,14 +73,6 @@ public class CefRuntimeSettings {
 
     public void appendCefSwitches(String... switches) {
         cefSwitches.addAll(Arrays.asList(switches));
-    }
-
-    public void removeCefSwitches(String... switches) {
-        cefSwitches.removeAll(Arrays.asList(switches));
-    }
-
-    public void setCefSwitches(List<String> cefSwitches) {
-        this.cefSwitches = cefSwitches;
     }
 
     public File getCacheDirectory() {
@@ -125,10 +104,6 @@ public class CefRuntimeSettings {
 
     public MultiPartDownloadConfig getMultiPartDownloadConfig() {
         return multiPartDownloadConfig;
-    }
-
-    public void setMultiPartDownloadConfig(MultiPartDownloadConfig multiPartDownloadConfig) {
-        this.multiPartDownloadConfig = Objects.requireNonNull(multiPartDownloadConfig, "multiPartDownloadConfig");
     }
 
     public @Nullable OkHttpClient getOkHttpClient() {

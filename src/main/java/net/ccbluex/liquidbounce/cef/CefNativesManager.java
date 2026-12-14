@@ -333,8 +333,4 @@ public class CefNativesManager {
         }
     }
 
-    public void unregisterProgressListener(CefNativesProgressListener listener) {
-        progressListeners.remove(listener);
-    }
-
 }

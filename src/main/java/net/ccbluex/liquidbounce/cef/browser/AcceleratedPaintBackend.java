@@ -19,6 +19,9 @@ import org.jspecify.annotations.Nullable;
 sealed interface AcceleratedPaintBackend extends AutoCloseable
         permits LinuxAcceleratedPaintBackend, MacAcceleratedPaintBackend, WindowsAcceleratedPaintBackend {
 
+    int CEF_COLOR_TYPE_RGBA_8888 = 0;
+    int CEF_COLOR_TYPE_BGRA_8888 = 1;
+
     boolean accepts(CefAcceleratedPaintInfo info);
 
     /**
