@@ -20,54 +20,26 @@
 
 package net.ccbluex.liquidbounce.cef.frame;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.FrameBufferCache;
 import com.mojang.renderpearl.backend.opengl.GlTexture;
-import com.mojang.renderpearl.backend.opengl.GlTextureView;
-import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.jspecify.annotations.NullMarked;
 
-/**
- * A more efficient texture implementation that directly wraps an existing OpenGL texture ID.
- * This bypasses the normal texture creation pipeline and allows us to use an existing texture
- * directly with Minecraft's rendering system.
- */
 @NullMarked
-public class CefDirectTexture extends AbstractTexture {
-    public CefDirectTexture() {
-        this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR, false);
-    }
+final class CefDirectTexture extends AbstractTexture {
 
-    /**
-     * Directly set the texture to an existing OpenGL texture ID.
-     * This is more efficient than creating a new texture and copying data.
-     * 
-     * @param textureId The OpenGL texture ID to wrap
-     * @param width The width of the texture
-     * @param height The height of the texture
-     */
-    public void setDirectTextureId(int textureId, int width, int height) {
-        this.setDirectTextureId(textureId, width, height, false);
-    }
-
-    public void setOwnedDirectTextureId(int textureId, int width, int height) {
-        this.setDirectTextureId(textureId, width, height, true);
-    }
-
-    private void setDirectTextureId(int textureId, int width, int height, boolean ownsTexture) {
+    void setOwnedDirectTextureId(int textureId, int width, int height) {
         this.close();
 
         if (textureId <= 0) {
             return;
         }
 
-        this.texture = new DirectGlTexture(textureId, width, height, ownsTexture);
+        this.texture = new DirectGlTexture(textureId, width, height);
     }
-    
+
     @Override
     public void close() {
         if (this.textureView != null) {
@@ -86,48 +58,15 @@ public class CefDirectTexture extends AbstractTexture {
         return (GlTexture) super.getTexture();
     }
 
-    @Override
-    public GlTextureView getTextureView() {
-        if (this.textureView == null) {
-            this.textureView = RenderSystem.getDevice().createTextureView(this.getTexture());
-        }
-
-        return (GlTextureView) this.textureView;
-    }
-
-    public TextureSetup getTextureSetup() {
-        return this.texture == null ? TextureSetup.noTexture() : TextureSetup.singleTexture(this.getTextureView(), this.sampler);
-    }
-
-    /**
-     * Custom GlTexture implementation that wraps an existing OpenGL texture ID
-     * without managing its lifecycle.
-     */
-    static class DirectGlTexture extends GlTexture {
+    private static final class DirectGlTexture extends GlTexture {
         private static final FrameBufferCache FRAME_BUFFER_CACHE = new FrameBufferCache();
 
-        private final boolean ownsTexture;
-
-        protected DirectGlTexture(int textureId, int width, int height, boolean ownsTexture) {
+        private DirectGlTexture(int textureId, int width, int height) {
             super(
                 GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST,
                 "CEF Direct Texture " + textureId + " (" + width + "x" + height + ")",
                 GpuFormat.RGBA8_UNORM, width, height, 1, 1, textureId, FRAME_BUFFER_CACHE
             );
-            this.ownsTexture = ownsTexture;
-        }
-        
-        @Override
-        public void close() {
-            if (this.closed) {
-                return;
-            }
-
-            if (this.ownsTexture) {
-                super.close();
-            } else {
-                this.closed = true;
-            }
         }
     }
 }

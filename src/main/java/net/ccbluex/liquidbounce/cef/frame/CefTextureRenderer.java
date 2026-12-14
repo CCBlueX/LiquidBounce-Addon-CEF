@@ -30,7 +30,6 @@ import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.resources.Identifier;
@@ -50,19 +49,15 @@ import static net.ccbluex.liquidbounce.cef.runtime.CefRuntime.mc;
 @NullMarked
 public class CefTextureRenderer implements Closeable {
     private final boolean transparent;
-    // CPU paint texture.
     private @Nullable GpuTexture texture = null;
     private @Nullable GpuTextureView textureView = null;
     private @Nullable GpuSampler sampler = null;
     private @Nullable TextureSetup textureSetup = null;
-    // Stable accelerated display texture exposed to Minecraft.
-    private @Nullable GpuTexture acceleratedTexture = null;
     private int textureWidth = 0;
     private int textureHeight = 0;
 
     // ResourceLocation for this renderer's texture
     private final Identifier identifier;
-    private @Nullable CefDirectTexture directAcceleratedTexture;
     private boolean textureRegistered = false;
     private final List<AcceleratedPaintBackend> acceleratedPaintBackends = List.of(
             new WindowsAcceleratedPaintBackend(),
@@ -72,7 +67,6 @@ public class CefTextureRenderer implements Closeable {
 
     private boolean isBGRA = false;
     private boolean unpainted = true;
-    private boolean isAccelerated = false;
 
     public CefTextureRenderer(boolean transparent) {
         this.transparent = transparent;
@@ -89,88 +83,28 @@ public class CefTextureRenderer implements Closeable {
         textureRegistered = true;
     }
 
-    /**
-     * Returns the texture for the renderer.
-     * If accelerated rendering is enabled, it returns the shared texture.
-     * @return GpuTexture
-     */
     public @Nullable GpuTexture getTexture() {
-        if (isAccelerated) {
-            return acceleratedTexture;
-        } else {
-            return texture;
-        }
+        return texture;
     }
 
-    /**
-     * Returns the texture view for the renderer.
-     * If accelerated rendering is enabled, it returns the shared texture.
-     * @return GpuTextureView
-     */
     public @Nullable GpuTextureView getTextureView() {
-        if (!isAccelerated) {
-            return textureView;
-        }
-
-        return directAcceleratedTexture == null ? null : directAcceleratedTexture.getTextureView();
+        return textureView;
     }
 
-    /**
-     * Returns the sampler to be used for the renderer textures.
-     * @return GpuSampler
-     */
     public @Nullable GpuSampler getSampler() {
-        if (!isAccelerated) {
-            return sampler;
-        }
-
-        return directAcceleratedTexture == null ? null : directAcceleratedTexture.getSampler();
+        return sampler;
     }
 
-    /**
-     * Returns the texture setup for the renderer.
-     * If accelerated rendering is enabled, it returns the shared texture setup.
-     * @return TextureSetup
-     */
     public @Nullable TextureSetup getTextureSetup() {
-        if (!isAccelerated) {
-            return textureSetup;
-        }
-
-        return directAcceleratedTexture == null ? null : directAcceleratedTexture.getTextureSetup();
+        return textureSetup;
     }
 
-    /**
-     * Check if the texture is ready for rendering with GuiGraphics
-     */
     public boolean isTextureReady() {
-        return isAccelerated ? acceleratedTexture != null : texture != null && textureSetup != null;
+        return texture != null && textureSetup != null;
     }
 
-    /**
-     * Checks if the texture is unpainted. A texture is considered unpainted if it has not been painted yet,
-     * which means no paint calls have been made since the last initialization or cleanup.
-     */
     public boolean isUnpainted() {
-        if (isAccelerated && acceleratedTexture == null) {
-            return false;
-        }
-
-        if (texture == null) {
-            return false;
-        }
-
-        return unpainted;
-    }
-
-    /**
-     * Checks if the renderer is using accelerated rendering. This is true when CEF calls
-     * [onAcceleratedPaint] with a valid {@link CefAcceleratedPaintInfo} object, instead of
-     * [onPaint] with a ByteBuffer.
-     * @return true if the renderer is using accelerated rendering, false otherwise.
-     */
-    public boolean isAccelerated() {
-        return isAccelerated;
+        return texture != null && unpainted;
     }
 
     /**
@@ -234,7 +168,6 @@ public class CefTextureRenderer implements Closeable {
                 height
         );
 
-        isAccelerated = false;
         isBGRA = true;
         unpainted = false;
     }
@@ -291,7 +224,6 @@ public class CefTextureRenderer implements Closeable {
             );
         }
 
-        isAccelerated = false;
         isBGRA = true;
         unpainted = false;
     }
@@ -397,23 +329,11 @@ public class CefTextureRenderer implements Closeable {
             backend.close();
         }
 
-        if (this.directAcceleratedTexture != null) {
-            this.directAcceleratedTexture.close();
-            this.directAcceleratedTexture = null;
-        }
-
-        if (this.acceleratedTexture != null) {
-            this.acceleratedTexture.close();
-            this.acceleratedTexture = null;
-        }
-
         // Unregister from TextureManager
         if (textureRegistered) {
             mc.getTextureManager().release(identifier);
             textureRegistered = false;
         }
-
-        isAccelerated = false;
     }
 
     private void copyAcceleratedFrame(
@@ -433,7 +353,7 @@ public class CefTextureRenderer implements Closeable {
     }
 
     private void copyAcceleratedFrame(AcceleratedPaintFrame frame, int width, int height) {
-        var targetTexture = ensureAcceleratedTargetTexture(width, height);
+        var targetTexture = ensureTexture(width, height);
 
         RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
                 frame.texture(),
@@ -447,41 +367,8 @@ public class CefTextureRenderer implements Closeable {
                 height
         );
 
-        this.textureWidth = width;
-        this.textureHeight = height;
-
-        isAccelerated = true;
         unpainted = false;
         isBGRA = frame.bgra();
-    }
-
-    private GpuTexture ensureAcceleratedTargetTexture(int width, int height) {
-        if (acceleratedTexture != null && textureWidth == width && textureHeight == height) {
-            return acceleratedTexture;
-        }
-
-        if (directAcceleratedTexture != null) {
-            directAcceleratedTexture.close();
-            directAcceleratedTexture = null;
-        }
-
-        if (acceleratedTexture != null) {
-            acceleratedTexture.close();
-            acceleratedTexture = null;
-        }
-
-        var targetTexture = newRGBATexture("CEF Accelerated Browser Texture " + width + "x" + height, width, height);
-
-        CefDirectTexture directTexture = null;
-        if (targetTexture instanceof GlTexture glTexture) {
-            directTexture = new CefDirectTexture();
-            directTexture.setDirectTextureId(glTexture.glId(), width, height);
-        }
-
-        this.directAcceleratedTexture = directTexture;
-        this.acceleratedTexture = targetTexture;
-
-        return this.acceleratedTexture;
     }
 
     private GpuTexture ensureTexture(int width, int height) {

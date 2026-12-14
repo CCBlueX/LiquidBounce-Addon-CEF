@@ -138,18 +138,6 @@ public final class net/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Sup
 	public static fun values ()[Lnet/ccbluex/liquidbounce/cef/frame/CefAccelerationSupport$Support;
 }
 
-public class net/ccbluex/liquidbounce/cef/frame/CefDirectTexture : net/minecraft/client/renderer/texture/AbstractTexture {
-	public fun <init> ()V
-	public fun close ()V
-	public synthetic fun getTexture ()Lcom/mojang/renderpearl/api/textures/GpuTexture;
-	public fun getTexture ()Lcom/mojang/renderpearl/backend/opengl/GlTexture;
-	public fun getTextureSetup ()Lnet/minecraft/client/gui/render/TextureSetup;
-	public synthetic fun getTextureView ()Lcom/mojang/renderpearl/api/textures/GpuTextureView;
-	public fun getTextureView ()Lcom/mojang/renderpearl/backend/opengl/GlTextureView;
-	public fun setDirectTextureId (III)V
-	public fun setOwnedDirectTextureId (III)V
-}
-
 public class net/ccbluex/liquidbounce/cef/frame/CefTextureRenderer : java/io/Closeable {
 	public fun <init> (Z)V
 	public fun close ()V
@@ -158,7 +146,6 @@ public class net/ccbluex/liquidbounce/cef/frame/CefTextureRenderer : java/io/Clo
 	public fun getTextureSetup ()Lnet/minecraft/client/gui/render/TextureSetup;
 	public fun getTextureView ()Lcom/mojang/renderpearl/api/textures/GpuTextureView;
 	public fun initialize ()V
-	public fun isAccelerated ()Z
 	public fun isBGRA ()Z
 	public fun isTextureReady ()Z
 	public fun isUnpainted ()Z
