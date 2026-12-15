@@ -151,8 +151,6 @@ public enum CefPlatform {
         return switch (this) {
             case WINDOWS_AMD64, WINDOWS_ARM64 -> new String[]{
                     "d3dcompiler_47.dll",
-                    "libGLESv2.dll",
-                    "libEGL.dll",
                     "chrome_elf.dll",
                     "libcef.dll",
                     "jcef.dll"
