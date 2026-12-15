@@ -3,7 +3,7 @@ package net.ccbluex.liquidbounce.cef.error
 import net.ccbluex.liquidbounce.utils.client.error.Instructions
 import net.ccbluex.liquidbounce.utils.client.error.QuickFix
 
-object CefQuickFixes {
+internal object CefQuickFixes {
 
     val JCEF_ISNT_COMPATIBLE_WITH_THAT_SYSTEM = QuickFix(
         description = "Your system isn't compatible with JCEF",

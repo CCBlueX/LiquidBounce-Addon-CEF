@@ -2,7 +2,7 @@ package net.ccbluex.liquidbounce.cef.backend
 
 import net.ccbluex.liquidbounce.api.core.HttpClient
 import net.ccbluex.liquidbounce.api.interceptors.DefaultHeaderInterceptor
-import net.ccbluex.liquidbounce.cef.CefRuntime
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.cef.browser.CefBackedBrowser
 import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowser
 import net.ccbluex.liquidbounce.cef.download.CefNativesProgressForwarder
@@ -48,7 +48,7 @@ private const val CACHE_CLEANUP_THRESHOLD = 1000 * 60 * 60 * 24 * 7 // 7 days
  * @author Izuna <izuna.seikatsu@ccbluex.net>
  */
 @Suppress("TooManyFunctions")
-class CefBrowserBackend : BrowserBackend, EventListener {
+internal class CefBrowserBackend : BrowserBackend, EventListener {
 
     private val cefFolder = ConfigSystem.rootFolder.resolve("mcef")
     // The game tests keep it outside the game directory, which they wipe before every run
@@ -232,7 +232,7 @@ class CefBrowserBackend : BrowserBackend, EventListener {
     override fun update() {
         if (CefRuntime.INSTANCE.isInitialized) {
             try {
-                CefRuntime.INSTANCE.app.handle.N_DoMessageLoopWork()
+                CefRuntime.INSTANCE.app.N_DoMessageLoopWork()
             } catch (e: Exception) {
                 logger.error("Failed to draw browser globally", e)
             }

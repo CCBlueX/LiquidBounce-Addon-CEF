@@ -1,6 +1,6 @@
 package net.ccbluex.liquidbounce.cef.browser
 
-import net.ccbluex.liquidbounce.cef.CefRuntime
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.cef.backend.AcceleratedPaint
 import net.ccbluex.liquidbounce.cef.backend.CefBrowserBackend
 import net.ccbluex.liquidbounce.features.module.MinecraftShortcuts
@@ -21,7 +21,7 @@ import org.joml.component1
 import org.joml.component2
 
 @Suppress("TooManyFunctions")
-class CefBackedBrowser(
+internal class CefBackedBrowser(
     private val backend: CefBrowserBackend,
     url: String,
     viewport: BrowserViewport,

@@ -2,8 +2,8 @@ package net.ccbluex.liquidbounce.cef.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.ccbluex.liquidbounce.integration.backend.BrowserBackendManagerKt;
-import net.ccbluex.liquidbounce.cef.CefRuntime;
-import net.ccbluex.liquidbounce.cef.CefAccelerationSupport;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
+import net.ccbluex.liquidbounce.cef.frame.CefAccelerationSupport;
 import net.ccbluex.liquidbounce.cef.backend.AcceleratedPaintKt;
 import net.minecraft.util.TimeSource;
 import org.lwjgl.sdl.SDLHints;

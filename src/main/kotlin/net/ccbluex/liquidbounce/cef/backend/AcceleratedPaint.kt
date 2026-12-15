@@ -1,8 +1,8 @@
 package net.ccbluex.liquidbounce.cef.backend
 
 import com.mojang.blaze3d.platform.InputConstants
-import net.ccbluex.liquidbounce.cef.CefAccelerationSupport
-import net.ccbluex.liquidbounce.cef.CefAccelerationSupport.Support
+import net.ccbluex.liquidbounce.cef.frame.CefAccelerationSupport
+import net.ccbluex.liquidbounce.cef.frame.CefAccelerationSupport.Support
 import net.ccbluex.liquidbounce.config.types.list.Tagged
 import net.ccbluex.liquidbounce.event.EventListener
 import net.ccbluex.liquidbounce.event.events.KeyboardKeyEvent
@@ -16,13 +16,14 @@ import net.ccbluex.liquidbounce.utils.client.inGame
 import net.ccbluex.liquidbounce.utils.client.logger
 import net.ccbluex.liquidbounce.utils.client.mc
 
-val isBrowserAccelerationDisabled = env("LB_BROWSER_DISABLE_ACCELERATION",
+@get:JvmName("isBrowserAccelerationDisabled")
+internal val isBrowserAccelerationDisabled: Boolean = env("LB_BROWSER_DISABLE_ACCELERATION",
     "net.ccbluex.liquidbounce.browser.disableAcceleration")?.toBoolean() ?: false
 
 /**
  * Whether Chromium hands its frames over as GPU textures instead of pixels.
  */
-object AcceleratedPaint : EventListener {
+internal object AcceleratedPaint : EventListener {
 
     private val mode = GlobalBrowserSettings.enumChoice("AcceleratedPaint", Mode.AUTO).onChanged {
         mc.execute(::reload)

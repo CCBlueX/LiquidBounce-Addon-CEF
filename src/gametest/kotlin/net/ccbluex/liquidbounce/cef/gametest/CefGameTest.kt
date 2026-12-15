@@ -6,6 +6,7 @@ import net.ccbluex.liquidbounce.integration.backend.BrowserBackendManager
 import net.ccbluex.liquidbounce.integration.screen.CustomScreenType
 import net.ccbluex.liquidbounce.integration.screen.ScreenManager
 import net.ccbluex.liquidbounce.integration.theme.ThemeManager
+import net.ccbluex.liquidbounce.render.splash.SplashPhaseScreen
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.minecraft.client.Minecraft
@@ -24,7 +25,14 @@ class CefGameTest : FabricClientGameTest {
         check(BrowserBackendManager.backend is CefBrowserBackend) {
             "The client uses ${BrowserBackendManager.backend} instead of Chromium"
         }
-        context.waitFor({ ScreenManager.mainBrowser?.texture != null }, 20 * 60)
+        context.client { ScreenManager.mainBrowser?.update(1600, 900) }
+        context.waitFor(
+            {
+                ScreenManager.mainBrowser?.texture != null && it.gui.screen() !is SplashPhaseScreen &&
+                    it.gui.overlay() == null
+            },
+            20 * 60
+        )
         context.waitTicks(60)
         context.takeScreenshot("Title")
 

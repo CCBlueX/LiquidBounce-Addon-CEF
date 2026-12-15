@@ -1,9 +1,9 @@
 package net.ccbluex.liquidbounce.cef.download
 
 import net.ccbluex.liquidbounce.integration.task.type.Task
-import net.ccbluex.liquidbounce.cef.listeners.CefNativesProgressListener
+import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener
 
-class CefNativesProgressForwarder(val task: Task) : CefNativesProgressListener {
+internal class CefNativesProgressForwarder(val task: Task) : CefNativesProgressListener {
 
     /**
      * Progress update for general tasks

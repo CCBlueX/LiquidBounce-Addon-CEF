@@ -2,7 +2,7 @@ package net.ccbluex.liquidbounce.cef.error
 
 import net.ccbluex.liquidbounce.utils.client.error.errors.ClientError
 
-class JcefIsntCompatible : ClientError(
+internal class JcefIsntCompatible : ClientError(
     message = "JCEF Isn't compatible",
     needToReport = false
 ) {

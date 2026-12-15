@@ -1,6 +1,10 @@
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.fabric.loom)
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.detekt)
     `maven-publish`
 }
 
@@ -54,6 +58,8 @@ loom.runs.named("clientGameTest") {
 // The run directory is wiped before every run and the client then downloads JCEF into it. Point it at a
 // directory to keep the download in: -Pgametest.libraries=$HOME/.cache/lb/jcef
 tasks.named<JavaExec>("runClientGameTest") {
+    maxHeapSize = "4G"
+    timeout = Duration.ofMinutes(20)
     providers.gradleProperty("gametest.libraries").orNull?.let { environment("LB_BROWSER_LIBRARIES", it) }
 }
 
@@ -153,6 +159,8 @@ java {
 }
 
 kotlin {
+    explicitApi()
+
     compilerOptions {
         jvmToolchain(libs.versions.jdk.get().toInt())
         // LiquidBounce is compiled with preview features, which marks its classes as pre-release
@@ -160,6 +168,21 @@ kotlin {
         // As in LiquidBounce, whose API uses them
         freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
     }
+
+    target.compilations.named("gametest") {
+        associateWith(target.compilations.getByName("main"))
+    }
+
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation {
+        filters.exclude.byNames.add("net.ccbluex.liquidbounce.cef.mixin.**")
+    }
+}
+
+detekt {
+    config.setFrom(file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    source.from("src/gametest/kotlin")
 }
 
 tasks.jar {

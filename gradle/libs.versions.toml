@@ -7,6 +7,7 @@ minecraft = "26.3"
 fabric-loom = "1.19-SNAPSHOT"
 
 kotlin = "2.4.20"
+detekt = "2.0.0-alpha.6"
 
 # The add-on compiles against the client itself; there is no separate API artifact.
 # Use `<version>+<mc>` for a release or `<version>+<mc>-SNAPSHOT` to track main.
@@ -23,3 +24,4 @@ junit-launcher = { group = "org.junit.platform", name = "junit-platform-launcher
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

@@ -23,13 +23,11 @@ package net.ccbluex.liquidbounce.cef.browser;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.ccbluex.liquidbounce.cef.CefRuntime;
-import net.ccbluex.liquidbounce.cef.CefPlatform;
-import net.ccbluex.liquidbounce.cef.cursor.CefCursorHelper;
-import net.ccbluex.liquidbounce.cef.listeners.CefCursorChangeListener;
+import net.ccbluex.liquidbounce.cef.frame.CefTextureRenderer;
+import net.ccbluex.liquidbounce.cef.runtime.CefPlatform;
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.resources.Identifier;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefBrowserOsr;
 import org.cef.browser.CefRequestContext;
@@ -51,7 +49,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
-import static net.ccbluex.liquidbounce.cef.CefRuntime.mc;
+import static net.ccbluex.liquidbounce.cef.runtime.CefRuntime.mc;
 
 /**
  * An instance of an "Off-screen rendered" Chromium web browser.
@@ -70,13 +68,6 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     private @Nullable Point pendingFileDrop;
     private int pendingFileDropAnswers;
     private @Nullable List<String> droppedFileUrls;
-    /**
-     * A listener that defines that happens when a cursor changes in the browser.
-     * E.g. when you've hovered over a button, an input box, are selecting text, etc...
-     * A default listener is created in the constructor that sets the cursor type to
-     * the appropriate cursor based on the event.
-     */
-    private CefCursorChangeListener cursorChangeListener;
     /**
      * Used to track when a full repaint should occur.
      */
@@ -148,21 +139,10 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
                 }
             })(%s)""";
 
-    public CefOffscreenBrowser(CefClientWrapper client, String url, boolean transparent, CefOffscreenBrowserSettings browserSettings) {
-        this(client, url, transparent, browserSettings, null);
-    }
-
-    /**
-     * @param requestContext The request context to load the browser in, or null for the global one.
-     *                       A context created with {@link CefRequestContext#createContext} keeps its
-     *                       cookies and storage in memory, which is how a private browsing session is
-     *                       made.
-     */
     public CefOffscreenBrowser(CefClientWrapper client, String url, boolean transparent, CefOffscreenBrowserSettings browserSettings,
                        @Nullable CefRequestContext requestContext) {
         super(client.getHandle(), url, transparent, requestContext, browserSettings);
         renderer = new CefTextureRenderer(transparent);
-        cursorChangeListener = (cefCursorID) -> setCursor(CefCursorType.fromId(cefCursorID));
 
         mc.schedule(renderer::initialize);
     }
@@ -172,34 +152,12 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     }
 
     /**
-     * Convenience method to get the ResourceLocation for this browser's texture.
-     * This can be used directly with GuiGraphics rendering methods.
-     *
-     * @return The ResourceLocation for this browser's texture, or null if not initialized
-     */
-    public Identifier getTextureLocation() {
-        return renderer != null ? renderer.getIdentifier() : null;
-    }
-
-    /**
      * Check if the browser's texture is ready for rendering.
      *
      * @return true if the texture is initialized and ready to be rendered
      */
     public boolean isTextureReady() {
         return renderer != null && renderer.isTextureReady();
-    }
-
-    public CefCursorChangeListener getCursorChangeListener() {
-        return cursorChangeListener;
-    }
-
-    public void setCursorChangeListener(CefCursorChangeListener cursorChangeListener) {
-        this.cursorChangeListener = cursorChangeListener;
-    }
-
-    public CefDragContext getDragContext() {
-        return dragContext;
     }
 
     // Popups
@@ -559,12 +517,6 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
         this.onCursorChange(this, dragContext.getActualCursor());
     }
 
-    public void cancelDrag() {
-        dragTargetDragLeave();
-        dragContext.stopDragging();
-        this.onCursorChange(this, dragContext.getActualCursor());
-    }
-
     public void dropFiles(List<String> paths, int x, int y) {
         var dragData = CefDragData.create();
         for (var path : paths) {
@@ -590,7 +542,7 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     // Closing
     public void close() {
         renderer.close();
-        cursorChangeListener.onCursorChange(0);
+        setCursor(CefCursorType.fromId(0));
         super.close(true);
     }
 
@@ -609,7 +561,7 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
     @Override
     public boolean onCursorChange(CefBrowser browser, int cursorType) {
         cursorType = dragContext.getVirtualCursor(cursorType);
-        cursorChangeListener.onCursorChange(cursorType);
+        setCursor(CefCursorType.fromId(cursorType));
         return super.onCursorChange(browser, cursorType);
     }
 

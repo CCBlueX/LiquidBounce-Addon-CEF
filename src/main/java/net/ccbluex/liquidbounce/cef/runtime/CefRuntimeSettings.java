@@ -1,0 +1,118 @@
+/*
+ * MCEF (Minecraft Chromium Embedded Framework)
+ * Copyright (C) 2025 CCBlueX
+ * Copyright (C) 2023 CinemaMod Group
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 2.1 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301
+ * USA
+ */
+
+package net.ccbluex.liquidbounce.cef.runtime;
+
+import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
+import okhttp3.OkHttpClient;
+import org.jspecify.annotations.Nullable;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class CefRuntimeSettings {
+
+    private List<String> hosts = new ArrayList<>(Arrays.asList(
+            // Cloudflare Certificate
+            "https://api.liquidbounce.net/api/v3/resource",
+            // Let's Encrypt Certificate
+            "https://api.ccbluex.net/api/v3/resource",
+            // No SSL
+            "http://nossl.api.liquidbounce.net/api/v3/resource"
+    ));
+    private String userAgent = null;
+    private List<String> cefSwitches = new ArrayList<>(Arrays.asList(
+            "--autoplay-policy=no-user-gesture-required",
+            "--disable-web-security",
+            "--enable-widevine-cdm",
+            "--off-screen-rendering-enabled",
+            // Chromium 152+ asks Linux users to accept a EULA on the first run, which fails in the game
+            "--no-first-run"
+    ));
+    private File cacheDirectory = null;
+    private File librariesDirectory = null;
+    private @Nullable File logFile = null;
+
+    private MultiPartDownloadConfig multiPartDownloadConfig = MultiPartDownloadConfig.DEFAULT;
+    private @Nullable OkHttpClient okHttpClient = null;
+
+    public List<String> getHosts() {
+        return hosts;
+    }
+
+    public String getUserAgent() {
+        return userAgent;
+    }
+
+    public void setUserAgent(String userAgent) {
+        this.userAgent = userAgent;
+    }
+
+    public List<String> getCefSwitches() {
+        return cefSwitches;
+    }
+
+    public void appendCefSwitches(String... switches) {
+        cefSwitches.addAll(Arrays.asList(switches));
+    }
+
+    public File getCacheDirectory() {
+        return cacheDirectory;
+    }
+
+    public void setCacheDirectory(File cacheDirectory) {
+        this.cacheDirectory = cacheDirectory;
+    }
+
+    public File getLibrariesDirectory() {
+        return librariesDirectory;
+    }
+
+    public void setLibrariesDirectory(File librariesDirectory) {
+        this.librariesDirectory = librariesDirectory;
+    }
+
+    /**
+     * Where Chromium and its helper processes log to. Its warnings and errors are copied into the game log.
+     */
+    public @Nullable File getLogFile() {
+        return logFile;
+    }
+
+    public void setLogFile(@Nullable File logFile) {
+        this.logFile = logFile;
+    }
+
+    public MultiPartDownloadConfig getMultiPartDownloadConfig() {
+        return multiPartDownloadConfig;
+    }
+
+    public @Nullable OkHttpClient getOkHttpClient() {
+        return okHttpClient;
+    }
+
+    public void setOkHttpClient(@Nullable OkHttpClient okHttpClient) {
+        this.okHttpClient = okHttpClient;
+    }
+
+}
