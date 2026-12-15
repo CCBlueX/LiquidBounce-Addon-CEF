@@ -81,6 +81,10 @@ public final class CefHelper {
 
         if (platform.isLinux()) {
             var switches = settings.getCefSwitches();
+            if (switches.stream().noneMatch(s -> s.startsWith("--password-store"))) {
+                switches.add("--password-store=basic");
+            }
+
             if (switches.stream().noneMatch(s -> s.startsWith("--use-angle"))) {
                 switches.add("--use-angle=gl");
             }
