@@ -63,7 +63,7 @@ jobs:
           - platform: windows-x64
             os: windows-2025
           - platform: macos-arm64
-            os: macos-15
+            os: macos-26
     name: gametest (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     # A client that fails to start or hangs must not hold the runner for hours
