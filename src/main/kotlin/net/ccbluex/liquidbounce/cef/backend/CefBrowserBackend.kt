@@ -261,12 +261,6 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
 
     fun getBrowserByApi(apiInstance: CefBrowser) = browsers.find { it.browserApi == apiInstance }
 
-    fun dropFiles(paths: List<String>, windowX: Float, windowY: Float) {
-        val x = windowX.toDouble() * mc.window.width / mc.window.screenWidth
-        val y = windowY.toDouble() * mc.window.height / mc.window.screenHeight
-        browsers.firstOrNull { it.acceptsInputAt(x, y) }?.dropFiles(paths, x, y)
-    }
-
     private fun markInitialized(apiInstance: CefBrowser) {
         val browser = getBrowserByApi(apiInstance)
         if (browser != null) {

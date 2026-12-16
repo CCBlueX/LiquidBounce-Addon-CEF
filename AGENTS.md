@@ -30,7 +30,6 @@ flowchart LR
   `LB_BROWSER_LIBRARIES`, using the client's `OkHttpClient` and multi-part range downloads.
 - `AcceleratedPaint` (`Auto`/`On`/`Off`, F12 outside a world, `LB_BROWSER_DISABLE_ACCELERATION=true`) controls GPU frame
   import. On X11, `MixinRenderSystem` requests EGL when `CefAccelerationSupport.isX11AcceleratedPaintPossible()` holds.
-- `MixinSDLEventHandler` forwards OS file drops to `CefBrowserBackend.dropFiles`.
 
 ## Key Directories
 
@@ -42,7 +41,7 @@ flowchart LR
 | `src/main/java/.../cef/runtime` | `CefRuntime`, `CefRuntimeSettings`, `CefPlatform`, `CefHelper`, `ChromiumLog` |
 | `src/main/java/.../cef/download`, `src/main/kotlin/.../cef/download` | `CefNativesManager`, `FileUtils`, `MultiPartDownloader`, `HashValidator`, progress forwarder |
 | `src/main/kotlin/.../cef/error` | `CefQuickFixes`, `JcefIsntCompatible` |
-| `src/main/java/.../cef/mixin` | `MixinRenderSystem`, `MixinSDLEventHandler` |
+| `src/main/java/.../cef/mixin` | `MixinRenderSystem` |
 | `jcef/` | Resident `:jcef` Gradle subproject (`java-cef` sources and `ShutdownSignals`) |
 | `src/test`, `src/gametest` | JUnit unit tests and Fabric client game tests (`CefGameTest`, `FileDropGameTest`) |
 

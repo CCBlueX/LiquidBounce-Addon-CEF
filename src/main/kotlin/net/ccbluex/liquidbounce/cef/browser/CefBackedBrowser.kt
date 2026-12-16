@@ -138,7 +138,7 @@ internal class CefBackedBrowser(
     override var visible = true
 
     private val renderer = BrowserRenderer(this)
-    private val inputListener: InputListener? = inputAcceptor?.let { _ ->
+    override val inputListener: InputListener? = inputAcceptor?.let { _ ->
         InputListener(this, this, inputAcceptor)
     }
 
@@ -243,13 +243,7 @@ internal class CefBackedBrowser(
         browserApi.sendMouseWheel(scaledX, scaledY, delta)
     }
 
-    internal fun acceptsInputAt(x: Double, y: Double) =
-        visible && inputListener?.acceptor?.acceptsInput() == true &&
-            x >= viewport.x && x < viewport.x + viewport.width &&
-            y >= viewport.y && y < viewport.y + viewport.height
-
-    internal fun dropFiles(paths: List<String>, x: Double, y: Double) {
-        val (localX, localY) = viewport.transform(x, y)
+    override fun filesDropped(paths: List<String>, localX: Double, localY: Double) {
         val (scaledX, scaledY) = viewport.transformMouse(localX, localY, GlobalBrowserSettings.quality)
         browserApi.dropFiles(paths, scaledX, scaledY)
     }

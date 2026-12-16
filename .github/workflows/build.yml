@@ -16,6 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -53,9 +54,23 @@ jobs:
         run: ./gradlew publish
 
   gametest:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            os: ubuntu-latest
+          - platform: windows-x64
+            os: windows-2025
+          - platform: macos-x64
+            os: macos-15-intel
+            arguments: -PgraphicsBackend=opengl
+          - platform: macos-arm64
+            os: macos-26
+    name: gametest (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
     # A client that fails to start or hangs must not hold the runner for hours
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -70,18 +85,43 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
       # The game renders through Mesa's EGL, and the client's browser probes EGL as well.
       - name: Install Xvfb and EGL
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb libegl1 libegl-mesa0
+      - name: Install Mesa
+        if: runner.os == 'Windows'
+        uses: ssciwr/setup-mesa-dist-win@v3
       - name: Run game tests
+        if: runner.os == 'Linux'
         env:
           # Minecraft asks for an sRGB framebuffer, which Xvfb's GLX does not offer
           SDL_VIDEO_FORCE_EGL: 1
         run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
+      - name: Run game tests
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          ARGUMENTS: ${{ matrix.arguments }}
+        run: ./gradlew runClientGameTest $ARGUMENTS
 
+      - name: Show macOS crash frames
+        if: failure() && runner.os == 'macOS'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for attempt in {1..10}; do
+            reports=(~/Library/Logs/DiagnosticReports/java*.ips /Library/Logs/DiagnosticReports/java*.ips)
+            if (( ${#reports[@]} )); then break; fi
+            sleep 2
+          done
+          for report in "${reports[@]}"; do
+            jq -r '.exception.type?, .termination.indicator?, .asi?, (.threads[]? | select(.triggered) | .frames[:30][] | .symbol)' "$report"
+          done
+          /usr/bin/log show --last 2m --style compact --predicate 'process == "java" AND (messageType == "error" OR messageType == "fault")' | tail -50
       - name: Upload game test results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gametest
+          name: gametest-${{ matrix.platform }}
           path: |
             build/run/clientGameTest/screenshots/
             build/run/clientGameTest/logs/latest.log
