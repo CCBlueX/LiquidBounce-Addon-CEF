@@ -60,6 +60,7 @@ loom.runs.named("clientGameTest") {
 tasks.named<JavaExec>("runClientGameTest") {
     maxHeapSize = "4G"
     timeout = Duration.ofMinutes(20)
+    providers.gradleProperty("graphicsBackend").orNull?.let { args("--graphicsBackend", it) }
     providers.gradleProperty("gametest.libraries").orNull?.let { environment("LB_BROWSER_LIBRARIES", it) }
 }
 

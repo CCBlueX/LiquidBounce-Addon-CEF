@@ -64,6 +64,7 @@ jobs:
             os: windows-2025
           - platform: macos-x64
             os: macos-15-intel
+            arguments: -PgraphicsBackend=vulkan
           - platform: macos-arm64
             os: macos-26
     name: gametest (${{ matrix.platform }})
@@ -98,8 +99,18 @@ jobs:
       - name: Run game tests
         if: runner.os != 'Linux'
         shell: bash
-        run: ./gradlew runClientGameTest
+        env:
+          ARGUMENTS: ${{ matrix.arguments }}
+        run: ./gradlew runClientGameTest $ARGUMENTS
 
+      - name: Show macOS crash frames
+        if: failure() && runner.os == 'macOS'
+        shell: bash
+        run: |
+          for report in ~/Library/Logs/DiagnosticReports/java-*.ips; do
+            [ -f "$report" ] || continue
+            jq -r '.exception.type?, (.threads[]? | select(.triggered) | .frames[:20][] | .symbol)' "$report"
+          done
       - name: Upload game test results
         if: always()
         uses: actions/upload-artifact@v7
