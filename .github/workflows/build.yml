@@ -62,6 +62,8 @@ jobs:
             os: ubuntu-latest
           - platform: windows-x64
             os: windows-2025
+          - platform: macos-x64
+            os: macos-15-intel
           - platform: macos-arm64
             os: macos-26
     name: gametest (${{ matrix.platform }})
