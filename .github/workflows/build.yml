@@ -64,7 +64,7 @@ jobs:
             os: windows-2025
           - platform: macos-x64
             os: macos-15-intel
-            arguments: -PgraphicsBackend=vulkan
+            arguments: -PgraphicsBackend=opengl
           - platform: macos-arm64
             os: macos-26
     name: gametest (${{ matrix.platform }})
@@ -107,10 +107,16 @@ jobs:
         if: failure() && runner.os == 'macOS'
         shell: bash
         run: |
-          for report in ~/Library/Logs/DiagnosticReports/java-*.ips; do
-            [ -f "$report" ] || continue
-            jq -r '.exception.type?, (.threads[]? | select(.triggered) | .frames[:20][] | .symbol)' "$report"
+          shopt -s nullglob
+          for attempt in {1..10}; do
+            reports=(~/Library/Logs/DiagnosticReports/java*.ips /Library/Logs/DiagnosticReports/java*.ips)
+            if (( ${#reports[@]} )); then break; fi
+            sleep 2
           done
+          for report in "${reports[@]}"; do
+            jq -r '.exception.type?, .termination.indicator?, .asi?, (.threads[]? | select(.triggered) | .frames[:30][] | .symbol)' "$report"
+          done
+          /usr/bin/log show --last 2m --style compact --predicate 'process == "java" AND (messageType == "error" OR messageType == "fault")' | tail -50
       - name: Upload game test results
         if: always()
         uses: actions/upload-artifact@v7
