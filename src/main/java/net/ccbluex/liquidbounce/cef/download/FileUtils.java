@@ -24,8 +24,6 @@ package net.ccbluex.liquidbounce.cef.download;
 import com.google.common.base.Suppliers;
 import it.unimi.dsi.fastutil.io.FastBufferedOutputStream;
 import net.ccbluex.liquidbounce.api.core.OkHttpProgressInterceptor;
-import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
-import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -39,6 +37,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -63,10 +63,10 @@ public class FileUtils {
 
     public static void downloadFile(CefNativesProgressListener progressListener, String task, String urlString, File outputFile,
                                     MultiPartDownloadConfig multiPartDownloadConfig) throws IOException {
-        downloadFile(progressListener, task, urlString, outputFile, multiPartDownloadConfig, null);
+        downloadFile(progressListener, task, urlString, outputFile.toPath(), multiPartDownloadConfig, null);
     }
 
-    public static void downloadFile(CefNativesProgressListener progressListener, String task, String urlString, File outputFile,
+    public static void downloadFile(CefNativesProgressListener progressListener, String task, String urlString, Path outputFile,
                                     MultiPartDownloadConfig multiPartDownloadConfig,
                                     @Nullable OkHttpClient okHttpClient) throws IOException {
         Objects.requireNonNull(multiPartDownloadConfig, "multiPartDownloadConfig");
@@ -138,10 +138,10 @@ public class FileUtils {
         }
     }
 
-    private static void makeParentDirectories(File file) throws IOException {
-        var parentFile = file.getParentFile();
-        if (parentFile != null && !parentFile.exists() && !parentFile.mkdirs()) {
-            throw new IOException("Failed to create directory: " + parentFile);
+    static void makeParentDirectories(Path file) throws IOException {
+        var parentFile = file.getParent();
+        if (parentFile != null && !Files.exists(parentFile)) {
+            Files.createDirectories(parentFile);
         }
     }
 

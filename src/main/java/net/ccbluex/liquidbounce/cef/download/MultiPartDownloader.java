@@ -20,20 +20,20 @@
 
 package net.ccbluex.liquidbounce.cef.download;
 
-import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
-import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener;
+import static net.ccbluex.liquidbounce.cef.download.FileUtils.makeParentDirectories;
+
 import net.ccbluex.liquidbounce.utils.io.PathExtKt;
 import okhttp3.*;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -72,7 +72,7 @@ final class MultiPartDownloader {
         return config.enabled() && config.maxConcurrency() > 1;
     }
 
-    boolean download(CefNativesProgressListener progressListener, String task, HttpUrl url, File outputFile) throws IOException {
+    boolean download(CefNativesProgressListener progressListener, String task, HttpUrl url, Path outputFile) throws IOException {
         if (!canAttempt()) {
             logDebug("Multipart download disabled: enabled={}, maxConcurrency={}",
                     config.enabled(), config.maxConcurrency());
@@ -102,7 +102,7 @@ final class MultiPartDownloader {
                 task, metadata.contentLength(), parts.length);
 
         makeParentDirectories(outputFile);
-        var tempFile = new File(outputFile.getCanonicalPath() + ".download").toPath();
+        var tempFile = outputFile.resolveSibling(outputFile.getFileName() + ".download");
         Files.deleteIfExists(tempFile);
         Files.createFile(tempFile);
 
@@ -127,7 +127,7 @@ final class MultiPartDownloader {
                 reporter.finish();
             }
 
-            PathExtKt.atomicMoveTo(tempFile, outputFile.toPath());
+            PathExtKt.atomicMoveTo(tempFile, outputFile);
             progressListener.onFileEnd(task);
             logInfo("Finished multipart download for task '{}': contentLength={}, parts={}",
                     task, metadata.contentLength(), parts.length);
@@ -179,13 +179,6 @@ final class MultiPartDownloader {
 
         var contentLength = headContentLength != null ? headContentLength : rangeProbe.contentLength();
         return contentLength > 0 ? new Metadata(contentLength) : null;
-    }
-
-    private void makeParentDirectories(File file) throws IOException {
-        var parentFile = file.getParentFile();
-        if (parentFile != null && !parentFile.exists() && !parentFile.mkdirs()) {
-            throw new IOException("Failed to create directory: " + parentFile);
-        }
     }
 
     private @Nullable Long fetchHeadContentLength(HttpUrl url) throws IOException {
