@@ -2,13 +2,13 @@ package net.ccbluex.liquidbounce.cef.backend
 
 import net.ccbluex.liquidbounce.api.core.HttpClient
 import net.ccbluex.liquidbounce.api.interceptors.DefaultHeaderInterceptor
-import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.cef.browser.CefBackedBrowser
 import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowser
 import net.ccbluex.liquidbounce.cef.download.CefNativesProgressForwarder
 import net.ccbluex.liquidbounce.cef.download.HashValidator
 import net.ccbluex.liquidbounce.cef.error.CefQuickFixes
 import net.ccbluex.liquidbounce.cef.error.JcefIsntCompatible
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.config.ConfigSystem
 import net.ccbluex.liquidbounce.event.EventListener
 import net.ccbluex.liquidbounce.integration.backend.BrowserBackend
@@ -25,11 +25,7 @@ import net.ccbluex.liquidbounce.utils.kotlin.sortedInsert
 import net.ccbluex.liquidbounce.utils.text.formatAsCapacity
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
-import org.cef.handler.CefLifeSpanHandlerAdapter
-import org.cef.handler.CefLoadHandler
-import org.cef.handler.CefLoadHandlerAdapter
-import org.cef.handler.CefRequestHandler
-import org.cef.handler.CefRequestHandlerAdapter
+import org.cef.handler.*
 import org.cef.network.CefRequest
 import java.io.File
 
@@ -95,7 +91,7 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
                 throw JcefIsntCompatible()
             }
 
-            HashValidator.validateFolder(resourceManager.commitDirectory)
+            HashValidator.validateFolder(resourceManager.commitDirectory.toPath()).join()
 
             if (resourceManager.requiresDownload()) {
                 taskManager.launch("CEF") { task ->
