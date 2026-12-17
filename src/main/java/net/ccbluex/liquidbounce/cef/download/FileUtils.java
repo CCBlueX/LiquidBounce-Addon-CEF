@@ -24,8 +24,6 @@ package net.ccbluex.liquidbounce.cef.download;
 import com.google.common.base.Suppliers;
 import it.unimi.dsi.fastutil.io.FastBufferedOutputStream;
 import net.ccbluex.liquidbounce.api.core.OkHttpProgressInterceptor;
-import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
-import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
