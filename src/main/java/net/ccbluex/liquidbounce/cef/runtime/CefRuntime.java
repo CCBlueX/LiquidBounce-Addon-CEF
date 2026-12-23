@@ -32,6 +32,7 @@ import org.cef.CefApp;
 import org.cef.browser.CefRequestContext;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.sdl.SDLEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -215,8 +216,7 @@ public enum CefRuntime {
         CefHelper.release();
         client = null;
         app = null;
-        pumpUntil(cefApp, () -> browsers.stream().allMatch(CefOffscreenBrowser::isClosed), "close its browsers");
-        browsers.clear();
+        closeBrowsers(cefApp);
 
         if (shutdownHook != null) {
             Runtime.getRuntime().removeShutdownHook(shutdownHook);
@@ -231,10 +231,14 @@ public enum CefRuntime {
 
     public void terminate() {
         @Nullable CefApp cefApp = CefHelper.getCefApp();
-        shutdown();
         if (cefApp == null || !RenderSystem.isOnRenderThread()) {
+            shutdown();
             return;
         }
+        if (isRunning()) {
+            closeBrowsers(cefApp);
+        }
+        shutdown();
         if (shutdownHook != null) {
             Runtime.getRuntime().removeShutdownHook(shutdownHook);
             shutdownHook = null;
@@ -249,10 +253,17 @@ public enum CefRuntime {
                 .forEach(ProcessHandle::destroy);
     }
 
+    private void closeBrowsers(CefApp cefApp) {
+        browsers.forEach(browser -> browser.close(true));
+        pumpUntil(cefApp, () -> browsers.stream().allMatch(CefOffscreenBrowser::isClosed), "close its browsers");
+        browsers.clear();
+    }
+
     private void pumpUntil(CefApp cefApp, BooleanSupplier isDone, String what) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!isDone.getAsBoolean() && System.nanoTime() < deadline) {
             cefApp.N_DoMessageLoopWork();
+            SDLEvents.SDL_PumpEvents();
             try {
                 Thread.sleep(10);
             } catch (InterruptedException e) {

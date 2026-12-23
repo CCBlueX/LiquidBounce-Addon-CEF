@@ -25,6 +25,8 @@ flowchart LR
 - `:jcef` compiles the `java-cef` submodule and `ShutdownSignals`, is nested in the add-on jar, and is marked
   `ModLoader-Resident`: it stays loaded when ModLoader unloads the add-on, so it is Java-only and references nothing
   from Minecraft or Kotlin. `release()` closes browsers and leaves Chromium running; the next `start()` attaches to it.
+- `terminate()` closes every browser before Chromium shuts down; the other way round it crashes in their close callback.
+  On macOS `N_DoMessageLoopWork()` only queues its work, which runs once SDL pumps events.
 - Neither Chromium nor JCEF natives are in the jar. `CefNativesManager` downloads them from `api.liquidbounce.net`
   (falling back to `api.ccbluex.net` and `nossl.api.liquidbounce.net`) into `LiquidBounce/mcef/libraries` or
   `LB_BROWSER_LIBRARIES`, using the client's `OkHttpClient` and multi-part range downloads.
@@ -43,7 +45,7 @@ flowchart LR
 | `src/main/kotlin/.../cef/error` | `CefQuickFixes`, `JcefIsntCompatible` |
 | `src/main/java/.../cef/mixin` | `MixinRenderSystem` |
 | `jcef/` | Resident `:jcef` Gradle subproject (`java-cef` sources and `ShutdownSignals`) |
-| `src/test`, `src/gametest` | JUnit unit tests and Fabric client game tests (`CefGameTest`, `FileDropGameTest`) |
+| `src/test`, `src/gametest` | JUnit unit tests and Fabric client game tests (`CefGameTest`, `FileDropGameTest`, `ShutdownGameTest`) |
 
 ## Development Commands
 
