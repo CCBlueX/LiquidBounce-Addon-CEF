@@ -11,7 +11,6 @@
 
 package net.ccbluex.liquidbounce.cef.frame;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import org.cef.handler.CefAcceleratedPaintInfo;
 import org.cef.handler.CefAcceleratedPaintInfoMac;
@@ -102,7 +101,7 @@ final class MacAcceleratedPaintBackend implements AcceleratedPaintBackend {
                 return null;
             }
 
-            GlStateManager._bindTexture(texture2DId);
+            CefDirectTexture.stateManager()._bindTexture(texture2DId);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -168,17 +167,16 @@ final class MacAcceleratedPaintBackend implements AcceleratedPaintBackend {
                 return null;
             }
 
-            var directTexture = new CefDirectTexture();
-            directTexture.setOwnedDirectTextureId(texture2DId, width, height);
+            var directTexture = new CefDirectTexture(texture2DId, width, height);
             texture2DId = 0;
-            return new AcceleratedPaintFrame(directTexture.getTexture(), false, directTexture::close);
+            return new AcceleratedPaintFrame(directTexture, false, directTexture::close);
         } finally {
             glBindFramebuffer(GL_READ_FRAMEBUFFER, previousReadFramebuffer);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, previousDrawFramebuffer);
             glReadBuffer(previousReadBuffer);
             glDrawBuffer(previousDrawBuffer);
             glBindTexture(GL_TEXTURE_RECTANGLE, previousRectangleTexture);
-            GlStateManager._bindTexture(previousTexture2D);
+            CefDirectTexture.stateManager()._bindTexture(previousTexture2D);
 
             if (readFramebuffer != 0) {
                 glDeleteFramebuffers(readFramebuffer);

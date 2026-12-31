@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-LiquidBounce CEF is a GPL-3.0 add-on for [LiquidBounce](https://github.com/CCBlueX/LiquidBounce) (Fabric, Minecraft 26.3).
+LiquidBounce CEF is a GPL-3.0 add-on for [LiquidBounce](https://github.com/CCBlueX/LiquidBounce) (Fabric, Minecraft 26.4.1).
 It offers Chromium as a browser backend through a modified [JCEF](https://github.com/CCBlueX/java-cef) (`java-cef/`
 submodule). The client integration is Kotlin (`src/main/kotlin`), the off-screen runtime, downloader, and GPU frame
 importers are legacy Java (`src/main/java`), and `:jcef` is a resident Java-only nested jar. The client's rules in its

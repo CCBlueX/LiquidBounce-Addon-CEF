@@ -29,10 +29,8 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.resources.Identifier;
 import org.cef.handler.CefAcceleratedPaintInfo;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -42,9 +40,6 @@ import java.awt.*;
 import java.io.Closeable;
 import java.nio.ByteBuffer;
 import java.util.List;
-import java.util.UUID;
-
-import static net.ccbluex.liquidbounce.cef.runtime.CefRuntime.mc;
 
 @NullMarked
 public class CefTextureRenderer implements Closeable {
@@ -56,9 +51,6 @@ public class CefTextureRenderer implements Closeable {
     private int textureWidth = 0;
     private int textureHeight = 0;
 
-    // ResourceLocation for this renderer's texture
-    private final Identifier identifier;
-    private boolean textureRegistered = false;
     private final List<AcceleratedPaintBackend> acceleratedPaintBackends = List.of(
             new WindowsAcceleratedPaintBackend(),
             new LinuxAcceleratedPaintBackend(),
@@ -70,17 +62,6 @@ public class CefTextureRenderer implements Closeable {
 
     public CefTextureRenderer(boolean transparent) {
         this.transparent = transparent;
-        // Generate a unique ResourceLocation for this renderer
-        String uniqueId = UUID.randomUUID().toString().toLowerCase().replace("-", "");
-        this.identifier = Identifier.fromNamespaceAndPath("liquidbounce-cef", "browser_" + uniqueId);
-    }
-
-    /**
-     * Initializes the renderer by generating a texture ID and setting up the texture parameters.
-     */
-    public void initialize() {
-        mc.getTextureManager().register(identifier, new CefGpuTexture(this));
-        textureRegistered = true;
     }
 
     public @Nullable GpuTexture getTexture() {
@@ -131,7 +112,7 @@ public class CefTextureRenderer implements Closeable {
         RenderSystem.assertOnRenderThread();
 
         if (transparent) {
-            GlStateManager._enableBlend(0);
+            CefDirectTexture.stateManager()._enableBlend(0);
         }
 
         for (var backend : acceleratedPaintBackends) {
@@ -327,12 +308,6 @@ public class CefTextureRenderer implements Closeable {
 
         for (var backend : acceleratedPaintBackends) {
             backend.close();
-        }
-
-        // Unregister from TextureManager
-        if (textureRegistered) {
-            mc.getTextureManager().release(identifier);
-            textureRegistered = false;
         }
     }
 

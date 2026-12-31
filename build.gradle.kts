@@ -10,8 +10,8 @@ plugins {
 
 base {
     archivesName = project.property("archives_base_name") as String
-    // The Minecraft version the add-on is built for goes into its version, e.g. 1.0.0+26.3, and CI publishes
-    // every push to main as 1.0.0+26.3-SNAPSHOT with -Psnapshot
+    // The Minecraft version the add-on is built for goes into its version, e.g. 1.0.0+26.4.1, and CI publishes
+    // every push to main as 1.0.0+26.4.1-SNAPSHOT with -Psnapshot
     version = "${project.property("mod_version")}+${libs.versions.minecraft.get()}" +
         if (providers.gradleProperty("snapshot").isPresent) "-SNAPSHOT" else ""
     group = project.property("maven_group") as String

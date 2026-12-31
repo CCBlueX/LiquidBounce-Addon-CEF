@@ -11,7 +11,6 @@
 
 package net.ccbluex.liquidbounce.cef.frame;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.ccbluex.liquidbounce.cef.frame.EglUtils;
 import org.cef.handler.CefAcceleratedPaintInfo;
@@ -172,7 +171,8 @@ final class LinuxAcceleratedPaintBackend implements AcceleratedPaintBackend {
             }
 
             var sharedTextureId = glGenTextures();
-            GlStateManager._bindTexture(sharedTextureId);
+            var stateManager = CefDirectTexture.stateManager();
+            stateManager._bindTexture(sharedTextureId);
             EXTEGLImageStorage.glEGLImageTargetTexStorageEXT(GL_TEXTURE_2D, eglImage, (IntBuffer) null);
             KHRImageBase.eglDestroyImageKHR(display, eglImage);
 
@@ -183,12 +183,11 @@ final class LinuxAcceleratedPaintBackend implements AcceleratedPaintBackend {
                 return null;
             }
 
-            GlStateManager._bindTexture(0);
+            stateManager._bindTexture(0);
 
-            var directTexture = new CefDirectTexture();
-            directTexture.setOwnedDirectTextureId(sharedTextureId, width, height);
+            var directTexture = new CefDirectTexture(sharedTextureId, width, height);
             var bgra = linuxInfo.format != CEF_COLOR_TYPE_BGRA_8888;
-            return new AcceleratedPaintFrame(directTexture.getTexture(), bgra, directTexture::close);
+            return new AcceleratedPaintFrame(directTexture, bgra, directTexture::close);
         }
     }
 

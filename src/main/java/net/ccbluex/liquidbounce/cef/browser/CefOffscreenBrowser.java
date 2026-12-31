@@ -143,8 +143,6 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
                        @Nullable CefRequestContext requestContext) {
         super(client.getHandle(), url, transparent, requestContext, browserSettings);
         renderer = new CefTextureRenderer(transparent);
-
-        mc.schedule(renderer::initialize);
     }
 
     public CefTextureRenderer getRenderer() {
@@ -313,7 +311,7 @@ public class CefOffscreenBrowser extends CefBrowserOsr {
             return;
         }
 
-        if (handleClipboardShortcut(new KeyEvent(scancode, keycode, modifiers))) {
+        if (handleClipboardShortcut(new KeyEvent(scancode, keycode, modifiers, false))) {
             return;
         }
 

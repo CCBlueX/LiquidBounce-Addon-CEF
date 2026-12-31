@@ -11,7 +11,6 @@
 
 package net.ccbluex.liquidbounce.cef.frame;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import org.cef.handler.CefAcceleratedPaintInfo;
 import org.cef.handler.CefAcceleratedPaintInfoWin;
@@ -82,7 +81,8 @@ final class WindowsAcceleratedPaintBackend implements AcceleratedPaintBackend {
             return null;
         }
 
-        GlStateManager._bindTexture(sharedTextureId);
+        var stateManager = CefDirectTexture.stateManager();
+        stateManager._bindTexture(sharedTextureId);
         glTexStorageMem2DEXT(
                 GL_TEXTURE_2D,
                 1,
@@ -98,15 +98,14 @@ final class WindowsAcceleratedPaintBackend implements AcceleratedPaintBackend {
             CefRuntime.INSTANCE.LOGGER.error("glTexStorageMem2DEXT failed with error: {}", error);
             glDeleteTextures(sharedTextureId);
             glDeleteMemoryObjectsEXT(memoryObject);
-            GlStateManager._bindTexture(0);
+            stateManager._bindTexture(0);
             return null;
         }
 
-        GlStateManager._bindTexture(0);
+        stateManager._bindTexture(0);
 
-        var directTexture = new CefDirectTexture();
-        directTexture.setOwnedDirectTextureId(sharedTextureId, width, height);
-        return new AcceleratedPaintFrame(directTexture.getTexture(), true, () -> {
+        var directTexture = new CefDirectTexture(sharedTextureId, width, height);
+        return new AcceleratedPaintFrame(directTexture, true, () -> {
             // Chromium draws into this texture again once the paint callback returns, and nothing orders that
             // after our copy, so it has to be done by then (chromiumembedded/cef#3755). The memory object goes
             // last: AMD's driver faults reading a texture whose memory object is already deleted.

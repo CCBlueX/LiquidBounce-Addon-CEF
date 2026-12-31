@@ -1,3 +1,6 @@
 accessWidener	v1	official
 
 # LiquidBounce's own access widener does NOT propagate to add-ons, widen what the add-on needs here.
+accessible class com/mojang/renderpearl/backend/opengl/GlDevice
+extendable class com/mojang/renderpearl/backend/opengl/GlTexture
+accessible field com/mojang/renderpearl/frontend/FrontendGpuDevice backend Lcom/mojang/renderpearl/backend/api/GpuDeviceBackend;

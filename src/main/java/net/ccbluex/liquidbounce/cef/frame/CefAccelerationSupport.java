@@ -45,7 +45,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.JNI;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
-import oshi.SystemInfo;
+import oshi.spi.SystemInfoFactory;
 
 /**
  * Check if the current platform supports GPU acceleration for CEF.
@@ -152,7 +152,7 @@ public final class CefAccelerationSupport {
 
     private static @Nullable String findAmdDriverVersion(String renderer) {
         String version = null;
-        for (var card : new SystemInfo().getHardware().getGraphicsCards()) {
+        for (var card : SystemInfoFactory.create().getHardware().getGraphicsCards()) {
             if (!isAmdGpu(card.getVendor(), card.getName())) {
                 continue;
             }
