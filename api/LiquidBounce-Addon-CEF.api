@@ -102,7 +102,7 @@ public class net/ccbluex/liquidbounce/cef/download/CefProvidedNativesManager : n
 public class net/ccbluex/liquidbounce/cef/download/FileUtils {
 	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;)V
 	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;)V
-	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;Lokhttp3/OkHttpClient;)V
+	public static fun downloadFile (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Lnet/ccbluex/liquidbounce/cef/download/MultiPartDownloadConfig;Lokhttp3/OkHttpClient;)V
 	public static fun extractTarGz (Lnet/ccbluex/liquidbounce/cef/download/CefNativesProgressListener;Ljava/lang/String;Ljava/io/File;Ljava/io/File;)V
 }
 

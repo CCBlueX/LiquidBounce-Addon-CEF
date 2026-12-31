@@ -1,14 +1,15 @@
 package net.ccbluex.liquidbounce.cef.backend
 
+import kotlinx.coroutines.future.asCompletableFuture
 import net.ccbluex.liquidbounce.api.core.HttpClient
 import net.ccbluex.liquidbounce.api.interceptors.DefaultHeaderInterceptor
-import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.cef.browser.CefBackedBrowser
 import net.ccbluex.liquidbounce.cef.browser.CefOffscreenBrowser
 import net.ccbluex.liquidbounce.cef.download.CefNativesProgressForwarder
 import net.ccbluex.liquidbounce.cef.download.HashValidator
 import net.ccbluex.liquidbounce.cef.error.CefQuickFixes
 import net.ccbluex.liquidbounce.cef.error.JcefIsntCompatible
+import net.ccbluex.liquidbounce.cef.runtime.CefRuntime
 import net.ccbluex.liquidbounce.config.ConfigSystem
 import net.ccbluex.liquidbounce.event.EventListener
 import net.ccbluex.liquidbounce.integration.backend.BrowserBackend
@@ -19,16 +20,13 @@ import net.ccbluex.liquidbounce.integration.backend.input.InputAcceptor
 import net.ccbluex.liquidbounce.integration.task.TaskManager
 import net.ccbluex.liquidbounce.utils.client.env
 import net.ccbluex.liquidbounce.utils.client.error.ErrorHandler
-import net.ccbluex.liquidbounce.utils.client.logger
+import net.ccbluex.liquidbounce.utils.client.mc
 import net.ccbluex.liquidbounce.utils.kotlin.sortedInsert
 import net.ccbluex.liquidbounce.utils.text.formatAsCapacity
+import net.minecraft.util.Util
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
-import org.cef.handler.CefLifeSpanHandlerAdapter
-import org.cef.handler.CefLoadHandler
-import org.cef.handler.CefLoadHandlerAdapter
-import org.cef.handler.CefRequestHandler
-import org.cef.handler.CefRequestHandlerAdapter
+import org.cef.handler.*
 import org.cef.network.CefRequest
 import java.io.File
 import java.util.concurrent.CompletableFuture
@@ -58,53 +56,59 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
     private val cacheFolder = cefFolder.resolve("cache")
     private val processStart = ProcessHandle.current().info().startInstant().orElseThrow().toEpochMilli()
 
+    private inline val logger get() = CefRuntime.INSTANCE.LOGGER
+
     override val isInitialized: Boolean
         get() = CefRuntime.INSTANCE.isInitialized
     override val browsers = mutableListOf<CefBackedBrowser>()
 
     @Suppress("ThrowingExceptionsWithoutMessageOrCause")
-    override fun makeDependenciesAvailable(taskManager: TaskManager): CompletionStage<*> {
+    override fun makeDependenciesAvailable(taskManager: TaskManager): CompletionStage<*> =
         // Clean up old cache directories
-        cleanup()
-
-        if (!CefRuntime.INSTANCE.isInitialized) {
-            CefRuntime.INSTANCE.settings.apply {
-                userAgent = HttpClient.DEFAULT_AGENT
-                // The natives download reads the status of its range probes itself, the API client would throw on them
-                okHttpClient = HttpClient.client.newBuilder()
-                    .apply { interceptors().removeIf { it !is DefaultHeaderInterceptor } }
-                    .build()
-                cacheDirectory = cacheFolder.resolve(processStart.toString(16)).apply {
-                    deleteOnExit()
+        CompletableFuture.runAsync(::cleanup, Util.ioPool())
+            .thenComposeAsync({
+                if (CefRuntime.INSTANCE.isInitialized) {
+                    return@thenComposeAsync CompletableFuture.completedFuture(null)
                 }
-                librariesDirectory = librariesFolder
-                logFile = cefFolder.resolve("chromium.log")
 
-                // CEF Switches
-                appendCefSwitches("--no-proxy-server")
-            }
+                CefRuntime.INSTANCE.settings.apply {
+                    userAgent = HttpClient.DEFAULT_AGENT
+                    // The natives download reads the status of its range probes itself,
+                    // the API client would throw on them
+                    okHttpClient = HttpClient.client.newBuilder()
+                        .apply { interceptors().removeIf { it !is DefaultHeaderInterceptor } }
+                        .build()
+                    cacheDirectory = cacheFolder.resolve(processStart.toString(16)).apply {
+                        deleteOnExit()
+                    }
+                    librariesDirectory = librariesFolder
+                    logFile = cefFolder.resolve("chromium.log")
 
-            if (CefRuntime.isRunning()) {
-                return CompletableFuture.completedStage(null)
-            }
+                    // CEF Switches
+                    appendCefSwitches("--no-proxy-server")
+                }
 
-            val resourceManager = CefRuntime.INSTANCE.newResourceManager()
+                if (CefRuntime.isRunning()) {
+                    return@thenComposeAsync CompletableFuture.completedFuture(null)
+                }
 
-            // Check if system is compatible with JCEF
-            if (!resourceManager.isSystemCompatible) {
-                throw JcefIsntCompatible()
-            }
+                val resourceManager = CefRuntime.INSTANCE.newResourceManager()
 
-            HashValidator.validateFolder(resourceManager.commitDirectory)
+                // Check if system is compatible with JCEF
+                if (!resourceManager.isSystemCompatible) {
+                    throw JcefIsntCompatible()
+                }
 
-            if (resourceManager.requiresDownload()) {
-                val downloaded = CompletableFuture<Unit>()
                 taskManager.launch("CEF") { task ->
+                    HashValidator.validateFolder(resourceManager.commitDirectory.toPath())
+                    if (!resourceManager.requiresDownload()) {
+                        return@launch
+                    }
+
                     resourceManager.registerProgressListener(CefNativesProgressForwarder(task))
 
                     runCatching {
                         resourceManager.downloadJcef()
-                        downloaded.complete(Unit)
                     }.onFailure {
                         ErrorHandler.fatal(
                             error = it,
@@ -112,13 +116,8 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
                             additionalMessage = "Downloading jcef"
                         )
                     }
-                }
-                return downloaded
-            }
-        }
-
-        return CompletableFuture.completedStage(null)
-    }
+                }.job!!.asCompletableFuture()
+            }, mc)
 
     /**
      * Cleans up old cache directories.

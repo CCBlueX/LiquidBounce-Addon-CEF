@@ -20,23 +20,24 @@
 
 package net.ccbluex.liquidbounce.cef.download;
 
-import net.ccbluex.liquidbounce.cef.download.MultiPartDownloadConfig;
-import net.ccbluex.liquidbounce.cef.download.CefNativesProgressListener;
+import static net.ccbluex.liquidbounce.cef.download.FileUtils.makeParentDirectories;
+
 import net.ccbluex.liquidbounce.utils.io.PathExtKt;
 import okhttp3.*;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLongArray;
@@ -72,7 +73,7 @@ final class MultiPartDownloader {
         return config.enabled() && config.maxConcurrency() > 1;
     }
 
-    boolean download(CefNativesProgressListener progressListener, String task, HttpUrl url, File outputFile) throws IOException {
+    boolean download(CefNativesProgressListener progressListener, String task, HttpUrl url, Path outputFile) throws IOException {
         if (!canAttempt()) {
             logDebug("Multipart download disabled: enabled={}, maxConcurrency={}",
                     config.enabled(), config.maxConcurrency());
@@ -86,29 +87,30 @@ final class MultiPartDownloader {
             return false;
         }
 
-        var metadata = fetchMetadataOrNull(url, headContentLength);
-        if (metadata == null) {
+        var metadata = fetchMetadataOrEmpty(url, headContentLength);
+        if (metadata.isEmpty()) {
             logInfo("Multipart download unavailable for task '{}'; falling back to single request", task);
             return false;
         }
-        var parts = split(metadata.contentLength());
+        var contentLength = metadata.getAsLong();
+        var parts = split(contentLength);
         if (parts.length <= 1) {
             logDebug("Multipart download skipped for task '{}': content length {} produced {} part",
-                    task, metadata.contentLength(), parts.length);
+                    task, contentLength, parts.length);
             return false;
         }
 
         logInfo("Starting multipart download for task '{}': contentLength={}, parts={}",
-                task, metadata.contentLength(), parts.length);
+                task, contentLength, parts.length);
 
         makeParentDirectories(outputFile);
-        var tempFile = new File(outputFile.getCanonicalPath() + ".download").toPath();
+        var tempFile = outputFile.resolveSibling(outputFile.getFileName() + ".download");
         Files.deleteIfExists(tempFile);
         Files.createFile(tempFile);
 
         progressListener.onFileStart(task);
 
-        var reporter = new ProgressReporter(progressListener, task, metadata.contentLength(), parts.length);
+        var reporter = new ProgressReporter(progressListener, task, contentLength, parts.length);
         var futures = new ArrayList<Future<?>>(parts.length);
 
         try (var executor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("CEF Downloader ", 0).factory())) {
@@ -117,20 +119,20 @@ final class MultiPartDownloader {
 
             try (var file = new RandomAccessFile(tempFile.toFile(), "rw");
                  var channel = file.getChannel()) {
-                file.setLength(metadata.contentLength());
+                file.setLength(contentLength);
 
                 for (var part : parts) {
-                    futures.add(completionService.submit(new PartDownload(part, reporter, url, channel, metadata.contentLength())));
+                    futures.add(completionService.submit(new PartDownload(part, reporter, url, channel, contentLength)));
                 }
 
                 waitForParts(completionService, parts.length);
                 reporter.finish();
             }
 
-            PathExtKt.atomicMoveTo(tempFile, outputFile.toPath());
+            PathExtKt.atomicMoveTo(tempFile, outputFile);
             progressListener.onFileEnd(task);
             logInfo("Finished multipart download for task '{}': contentLength={}, parts={}",
-                    task, metadata.contentLength(), parts.length);
+                    task, contentLength, parts.length);
             return true;
         } catch (IOException e) {
             Files.deleteIfExists(tempFile);
@@ -162,30 +164,23 @@ final class MultiPartDownloader {
         }
     }
 
-    private @Nullable Metadata fetchMetadataOrNull(HttpUrl url, @Nullable Long headContentLength) {
+    private OptionalLong fetchMetadataOrEmpty(HttpUrl url, @Nullable Long headContentLength) {
         try {
             return fetchMetadata(url, headContentLength);
         } catch (IOException e) {
             logDebug("Multipart metadata probe failed: {}", e.getMessage());
-            return null;
+            return OptionalLong.empty();
         }
     }
 
-    private @Nullable Metadata fetchMetadata(HttpUrl url, @Nullable Long headContentLength) throws IOException {
+    private OptionalLong fetchMetadata(HttpUrl url, @Nullable Long headContentLength) throws IOException {
         var rangeProbe = probeRangeSupport(url, headContentLength);
-        if (rangeProbe == null) {
-            return null;
+        if (rangeProbe.isEmpty()) {
+            return OptionalLong.empty();
         }
 
-        var contentLength = headContentLength != null ? headContentLength : rangeProbe.contentLength();
-        return contentLength > 0 ? new Metadata(contentLength) : null;
-    }
-
-    private void makeParentDirectories(File file) throws IOException {
-        var parentFile = file.getParentFile();
-        if (parentFile != null && !parentFile.exists() && !parentFile.mkdirs()) {
-            throw new IOException("Failed to create directory: " + parentFile);
-        }
+        var contentLength = headContentLength != null ? headContentLength : rangeProbe.getAsLong();
+        return contentLength > 0 ? OptionalLong.of(contentLength) : OptionalLong.empty();
     }
 
     private @Nullable Long fetchHeadContentLength(HttpUrl url) throws IOException {
@@ -204,7 +199,7 @@ final class MultiPartDownloader {
         }
     }
 
-    private @Nullable RangeProbe probeRangeSupport(HttpUrl url, @Nullable Long expectedContentLength) throws IOException {
+    private OptionalLong probeRangeSupport(HttpUrl url, @Nullable Long expectedContentLength) throws IOException {
         var request = new Request.Builder()
                 .url(url)
                 .header(ACCEPT_ENCODING, "identity")
@@ -215,34 +210,34 @@ final class MultiPartDownloader {
         try (var response = client.newCall(request).execute()) {
             if (response.code() != HTTP_PARTIAL_CONTENT) {
                 logDebug("Range probe rejected: HTTP status {} {}", response.code(), response.message());
-                return null;
+                return OptionalLong.empty();
             }
 
             var acceptRanges = response.header(ACCEPT_RANGES);
             if (acceptRanges != null && !"bytes".equalsIgnoreCase(acceptRanges)) {
                 logDebug("Range probe rejected: {}={}", ACCEPT_RANGES, acceptRanges);
-                return null;
+                return OptionalLong.empty();
             }
 
             var contentRange = parseContentRange(response.header(CONTENT_RANGE));
             if (contentRange == null || contentRange.start() != 0L || contentRange.end() != 0L) {
                 logDebug("Range probe rejected: invalid {}={}", CONTENT_RANGE, response.header(CONTENT_RANGE));
-                return null;
+                return OptionalLong.empty();
             }
 
             var rangeTotal = contentRange.total();
             if (rangeTotal == null) {
                 logDebug("Range probe accepted without total length; using HEAD content length {}", expectedContentLength);
-                return expectedContentLength != null ? new RangeProbe(expectedContentLength) : null;
+                return expectedContentLength != null ? OptionalLong.of(expectedContentLength) : OptionalLong.empty();
             }
             if (expectedContentLength != null && rangeTotal.longValue() != expectedContentLength) {
                 logDebug("Range probe rejected: HEAD content length {} != range total {}",
                         expectedContentLength, rangeTotal);
-                return null;
+                return OptionalLong.empty();
             }
 
             logDebug("Range probe accepted: totalLength={}", rangeTotal);
-            return new RangeProbe(rangeTotal);
+            return OptionalLong.of(rangeTotal);
         }
     }
 
@@ -557,12 +552,6 @@ final class MultiPartDownloader {
             }
             return total;
         }
-    }
-
-    private record Metadata(long contentLength) {
-    }
-
-    private record RangeProbe(long contentLength) {
     }
 
     private record ContentRange(long start, long end, @Nullable Long total) {

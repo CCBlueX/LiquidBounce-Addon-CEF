@@ -24,14 +24,17 @@ package net.ccbluex.liquidbounce.cef.download;
 import net.ccbluex.liquidbounce.cef.runtime.CefPlatform;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntime;
 import net.ccbluex.liquidbounce.cef.runtime.CefRuntimeSettings;
-import org.apache.commons.codec.digest.DigestUtils;
+import net.ccbluex.liquidbounce.utils.io.PathExtKt;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 import static net.ccbluex.liquidbounce.cef.download.FileUtils.downloadFile;
@@ -150,7 +153,7 @@ public class CefNativesManager {
         // If the contents of the files differ (or it doesn't exist locally), we know we need to redownload JCEF
         boolean checksumMatches;
         try {
-            checksumMatches = compareChecksum(checksumFile);
+            checksumMatches = compareChecksum(checksumFile.toPath());
         } catch (IOException e) {
             CefRuntime.INSTANCE.getLogger().error("Failed to compare checksum", e);
 
@@ -185,7 +188,7 @@ public class CefNativesManager {
             CefRuntime.INSTANCE.getLogger().info("Downloading checksum file... [{}/{}]", hostCounter + 1, hosts.length);
 
             try {
-                downloadFile(progressListener, "Downloading Checksum", getJavaCefChecksumDownloadUrl(), checksumFile,
+                downloadFile(progressListener, "Downloading Checksum", getJavaCefChecksumDownloadUrl(), checksumFile.toPath(),
                         MultiPartDownloadConfig.DISABLED, settings.getOkHttpClient());
             } catch (Exception e) {
                 CefRuntime.INSTANCE.getLogger().error("Failed to download checksum file from host {}", hosts[hostCounter], e);
@@ -214,12 +217,12 @@ public class CefNativesManager {
             try {
                 // Download JCEF from file hosting
                 CefRuntime.INSTANCE.getLogger().info("Downloading JCEF... [{}/{}]", hostCounter + 1, hosts.length);
-                downloadFile(progressListener, "Downloading JCEF", getJavaCefDownloadUrl(), tarGzArchive,
+                downloadFile(progressListener, "Downloading JCEF", getJavaCefDownloadUrl(), tarGzArchive.toPath(),
                         settings.getMultiPartDownloadConfig(), settings.getOkHttpClient());
 
                 // Compare checksum of archive file with remote checksum file
                 progressListener.onProgressUpdate("Comparing Checksum", 0.0f);
-                if (!compareChecksum(checksumFile, tarGzArchive)) {
+                if (!compareChecksum(checksumFile.toPath(), tarGzArchive.toPath())) {
                     throw new IOException("Checksum mismatch");
                 }
                 progressListener.onProgressUpdate("Comparing Checksum", 1.0f);
@@ -286,45 +289,43 @@ public class CefNativesManager {
      * false if the jcef build checksum file did not exist or did not match; this means we should redownload JCEF
      * @throws IOException
      */
-    private boolean compareChecksum(File checksumFile) throws IOException {
+    private boolean compareChecksum(Path checksumFile) throws IOException {
         // Create temporary checksum file with the same name as the real checksum file and .temp appended
-        var tempChecksumFile = new File(checksumFile.getCanonicalPath() + ".temp");
+        var tempChecksumFile = checksumFile.resolveSibling(checksumFile.getFileName() + ".temp");
         var settings = CefRuntime.INSTANCE.getSettings();
         downloadFile(progressListener, "Downloading Checksum", getJavaCefChecksumDownloadUrl(), tempChecksumFile,
                 MultiPartDownloadConfig.DISABLED, settings.getOkHttpClient());
 
-        if (checksumFile.exists()) {
-            boolean sameContent = FileUtils.readFileToString(checksumFile, StandardCharsets.UTF_8).trim()
-                    .equals(FileUtils.readFileToString(tempChecksumFile, StandardCharsets.UTF_8).trim());
-
-            if (sameContent) {
-                FileUtils.deleteQuietly(tempChecksumFile);
+        if (Files.exists(checksumFile)) {
+            if (Files.readString(checksumFile, StandardCharsets.US_ASCII).trim()
+                    .equals(Files.readString(tempChecksumFile, StandardCharsets.US_ASCII).trim())) {
+                Files.deleteIfExists(tempChecksumFile);
                 return true;
             }
 
             // Delete existing checksum file if it doesn't match the new checksum
-            FileUtils.delete(checksumFile);
+            Files.deleteIfExists(checksumFile);
         }
 
-        FileUtils.moveFile(tempChecksumFile, checksumFile);
+        PathExtKt.atomicMoveTo(tempChecksumFile, checksumFile);
         return false;
     }
 
-    private boolean compareChecksum(File checksumFile, File archiveFile) {
+    private boolean compareChecksum(Path checksumFile, Path archiveFile) {
         progressListener.onProgressUpdate("Comparing Checksum", 0.0f);
 
-        if (!checksumFile.exists()) {
+        if (!Files.exists(checksumFile)) {
             throw new RuntimeException("Checksum file does not exist");
         }
 
-        try (var fis = new FileInputStream(archiveFile)) {
-            var checksum = FileUtils.readFileToString(checksumFile, StandardCharsets.UTF_8).trim();
-            var actualChecksum = DigestUtils.sha256Hex(fis).trim();
+        try {
+            var checksum = Files.readString(checksumFile, StandardCharsets.US_ASCII).trim();
+            var actualChecksum = HexFormat.of().formatHex(PathExtKt.digest(archiveFile, "SHA-256"));
 
             progressListener.onProgressUpdate("Comparing Checksum", 1.0f);
             return checksum.equals(actualChecksum);
-        } catch (IOException e) {
-            throw new RuntimeException("Error reading checksum file", e);
+        } catch (IOException | NoSuchAlgorithmException e) {
+            throw new RuntimeException("Error comparing checksum", e);
         }
     }
 
