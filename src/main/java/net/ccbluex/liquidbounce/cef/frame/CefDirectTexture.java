@@ -20,53 +20,32 @@
 
 package net.ccbluex.liquidbounce.cef.frame;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
-import com.mojang.renderpearl.backend.opengl.FrameBufferCache;
+import com.mojang.renderpearl.backend.opengl.GlDevice;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.renderpearl.backend.opengl.GlTexture;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.mojang.renderpearl.frontend.FrontendGpuDevice;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-final class CefDirectTexture extends AbstractTexture {
+final class CefDirectTexture extends GlTexture {
 
-    void setOwnedDirectTextureId(int textureId, int width, int height) {
-        this.close();
-
-        if (textureId <= 0) {
-            return;
-        }
-
-        this.texture = new DirectGlTexture(textureId, width, height);
+    CefDirectTexture(int textureId, int width, int height) {
+        super(
+            device(),
+            GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST,
+            "CEF Direct Texture " + textureId + " (" + width + "x" + height + ")",
+            GpuFormat.RGBA8_UNORM, width, height, 1, 1, textureId, device().frameBufferCache()
+        );
     }
 
-    @Override
-    public void close() {
-        if (this.textureView != null) {
-            this.textureView.close();
-            this.textureView = null;
-        }
-
-        if (this.texture != null) {
-            this.texture.close();
-        }
-        this.texture = null;
+    private static GlDevice device() {
+        return (GlDevice) ((FrontendGpuDevice) RenderSystem.getDevice()).backend;
     }
 
-    @Override
-    public GlTexture getTexture() {
-        return (GlTexture) super.getTexture();
-    }
-
-    private static final class DirectGlTexture extends GlTexture {
-        private static final FrameBufferCache FRAME_BUFFER_CACHE = new FrameBufferCache();
-
-        private DirectGlTexture(int textureId, int width, int height) {
-            super(
-                GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST,
-                "CEF Direct Texture " + textureId + " (" + width + "x" + height + ")",
-                GpuFormat.RGBA8_UNORM, width, height, 1, 1, textureId, FRAME_BUFFER_CACHE
-            );
-        }
+    static GlStateManager stateManager() {
+        return device().stateManager();
     }
 }

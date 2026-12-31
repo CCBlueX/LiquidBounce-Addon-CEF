@@ -20,7 +20,6 @@ import net.ccbluex.liquidbounce.integration.task.TaskManager
 import net.ccbluex.liquidbounce.utils.client.env
 import net.ccbluex.liquidbounce.utils.client.error.ErrorHandler
 import net.ccbluex.liquidbounce.utils.client.logger
-import net.ccbluex.liquidbounce.utils.client.mc
 import net.ccbluex.liquidbounce.utils.kotlin.sortedInsert
 import net.ccbluex.liquidbounce.utils.text.formatAsCapacity
 import org.cef.browser.CefBrowser
@@ -32,6 +31,8 @@ import org.cef.handler.CefRequestHandler
 import org.cef.handler.CefRequestHandlerAdapter
 import org.cef.network.CefRequest
 import java.io.File
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionStage
 
 /**
  * The time threshold for cleaning up old cache directories.
@@ -62,7 +63,7 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
     override val browsers = mutableListOf<CefBackedBrowser>()
 
     @Suppress("ThrowingExceptionsWithoutMessageOrCause")
-    override fun makeDependenciesAvailable(taskManager: TaskManager, whenAvailable: () -> Unit) {
+    override fun makeDependenciesAvailable(taskManager: TaskManager): CompletionStage<*> {
         // Clean up old cache directories
         cleanup()
 
@@ -84,8 +85,7 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
             }
 
             if (CefRuntime.isRunning()) {
-                whenAvailable()
-                return
+                return CompletableFuture.completedStage(null)
             }
 
             val resourceManager = CefRuntime.INSTANCE.newResourceManager()
@@ -98,12 +98,13 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
             HashValidator.validateFolder(resourceManager.commitDirectory)
 
             if (resourceManager.requiresDownload()) {
+                val downloaded = CompletableFuture<Unit>()
                 taskManager.launch("CEF") { task ->
                     resourceManager.registerProgressListener(CefNativesProgressForwarder(task))
 
                     runCatching {
                         resourceManager.downloadJcef()
-                        mc.execute(whenAvailable)
+                        downloaded.complete(Unit)
                     }.onFailure {
                         ErrorHandler.fatal(
                             error = it,
@@ -112,10 +113,11 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
                         )
                     }
                 }
-            } else {
-                whenAvailable()
+                return downloaded
             }
         }
+
+        return CompletableFuture.completedStage(null)
     }
 
     /**

@@ -145,7 +145,6 @@ public class net/ccbluex/liquidbounce/cef/frame/CefTextureRenderer : java/io/Clo
 	public fun getTexture ()Lcom/mojang/renderpearl/api/textures/GpuTexture;
 	public fun getTextureSetup ()Lnet/minecraft/client/gui/render/TextureSetup;
 	public fun getTextureView ()Lcom/mojang/renderpearl/api/textures/GpuTextureView;
-	public fun initialize ()V
 	public fun isBGRA ()Z
 	public fun isTextureReady ()Z
 	public fun isUnpainted ()Z
