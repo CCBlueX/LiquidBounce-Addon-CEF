@@ -127,6 +127,8 @@ public final class CefHelper {
         }
 
         var cefSettings = new CefSettings();
+        // The host process command line carries game launcher switches such as --version, which Chromium exits on
+        cefSettings.command_line_args_disabled = true;
         cefSettings.windowless_rendering_enabled = true;
         cefSettings.background_color = cefSettings.new ColorType(0, 255, 255, 255);
         cefSettings.cache_path = settings.getCacheDirectory() != null ? settings.getCacheDirectory().getAbsolutePath() : null;

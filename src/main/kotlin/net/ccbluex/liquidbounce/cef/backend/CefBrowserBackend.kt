@@ -81,6 +81,7 @@ internal class CefBrowserBackend : BrowserBackend, EventListener {
                     cacheDirectory = cacheFolder.resolve(processStart.toString(16)).apply {
                         deleteOnExit()
                     }
+                    appendCefSwitches("--user-data-dir=${cacheDirectory.absolutePath}")
                     librariesDirectory = librariesFolder
                     logFile = cefFolder.resolve("chromium.log")
 
